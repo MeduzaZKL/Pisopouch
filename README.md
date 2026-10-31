@@ -76,8 +76,8 @@ src/
   Swipe-to-delete stays available as the longer-lived way to fix a mistake.
 - **Fixed costs and logged expenses.** Money set aside as a fixed cost should not also be logged as an expense,
   or it is counted twice.
-- **Starting mid-period.** Onboarding assumes the whole allowance is still unspent. If you start on a Thursday
-  with money already spent, the first numbers will be too high.
+- **Starting mid-period.** Weekly and monthly setup asks how much of this period's allowance is already spent.
+  That amount counts against the current period only; the next payday starts clean.
 - **Accessibility.** Text is near-black on white (17:1). Selected states never rely on color alone: radio marks,
   a ring, and labels back them up. Status colors always come with a word.
 - **Device testing.** The screens and gestures were checked in a browser and the logic by unit tests. Check the
