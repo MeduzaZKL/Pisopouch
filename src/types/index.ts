@@ -31,6 +31,7 @@ export interface AllowanceSettings {
    * Counts against the period that contained `startedOn`, and only that one.
    */
   startingSpent?: number;
+  absorbedIncomeIds?: string[];
   /** The day setup was finished. Pairs with `startingSpent`. */
   startedOn?: DateKey;
 }
@@ -55,6 +56,7 @@ export type ExpenseCategory = 'food' | 'transport' | 'load' | 'school' | 'other'
 
 /** Money actually received (allowance, a top-up, a gift). Recorded by the person in the Wallet tab, never inferred. */
 export interface AllowanceEntry {
+  budgetEffect?: 'extra' | 'included';
   id: string;
   amount: number;
   note: string;

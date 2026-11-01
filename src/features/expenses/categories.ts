@@ -11,11 +11,11 @@ export interface CategoryInfo {
 }
 
 export const CATEGORIES: CategoryInfo[] = [
-  { id: 'food', label: 'Food', icon: 'restaurant-outline', color: '#0E78B8' },
-  { id: 'transport', label: 'Transport', icon: 'bus-outline', color: '#1E6F5C' },
-  { id: 'load', label: 'Mobile load', icon: 'phone-portrait-outline', color: '#E9B44C' },
-  { id: 'school', label: 'School supplies', icon: 'book-outline', color: '#7A5BC7' },
-  { id: 'other', label: 'Other', icon: 'ellipsis-horizontal-circle-outline', color: '#8A909C' },
+  { id: 'food', label: 'Food', icon: 'restaurant-outline', color: palette.blue },
+  { id: 'transport', label: 'Transport', icon: 'bus-outline', color: palette.teal },
+  { id: 'load', label: 'Mobile load', icon: 'phone-portrait-outline', color: palette.amber },
+  { id: 'school', label: 'School supplies', icon: 'book-outline', color: palette.purple },
+  { id: 'other', label: 'Other', icon: 'ellipsis-horizontal-circle-outline', color: palette.categoryOther },
 ];
 
 export const categoryInfo = (id: ExpenseCategory): CategoryInfo => CATEGORIES.find((c) => c.id === id) ?? CATEGORIES[4];
@@ -39,3 +39,5 @@ export const SUGGESTION_CATEGORY: Record<string, ExpenseCategory> = {
   Medicine: 'other',
   Gift: 'other',
 };
+import { palette } from '@/theme/colors';
+

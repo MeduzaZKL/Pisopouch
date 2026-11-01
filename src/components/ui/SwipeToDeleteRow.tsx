@@ -1,8 +1,8 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder, Platform, View } from 'react-native';
 
-import { palette } from '@/theme';
 import { easeIn, easeOut, MOTION } from '@/utils/anim';
 
 import { AppText } from './AppText';
@@ -25,6 +25,7 @@ interface Props {
  * Screen reader users get a "Delete" action instead of the gesture.
  */
 export function SwipeToDeleteRow({ children, onDelete, radius = 18, accessibilityLabel }: Props) {
+  const palette = usePalette();
   const x = useRef(new Animated.Value(0)).current;
   const width = useRef(0);
   const onDeleteRef = useRef(onDelete);
@@ -79,7 +80,7 @@ export function SwipeToDeleteRow({ children, onDelete, radius = 18, accessibilit
           paddingRight: 22,
         }}
       >
-        <Ionicons name="trash-outline" size={20} color={palette.white} />
+        <Ionicons name="trash-outline" size={20} color={palette.onAccent} />
         <AppText variant="label" tone="onAccent">
           Delete
         </AppText>

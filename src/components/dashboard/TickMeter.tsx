@@ -1,6 +1,6 @@
+import { usePalette } from '@/theme/usePalette';
 import { View } from 'react-native';
 
-import { palette } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 
 const TICKS = 28;
@@ -16,6 +16,7 @@ interface Props {
  * Ticks (not a smooth bar) keep the used/left split readable without relying on color alone.
  */
 export function TickMeter({ ratio, color }: Props) {
+  const palette = usePalette();
   const target = ratio <= 0 ? 0 : Math.max(1, Math.round(ratio * TICKS));
   const filled = Math.round(useCountTo(target));
   return (

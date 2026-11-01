@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
@@ -12,7 +13,7 @@ import { useExpenseStore } from '@/store/expenseStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useWalletStore } from '@/store/walletStore';
 import { getDashboardBudget } from '@/features/expenses/dashboard';
-import { layout, palette } from '@/theme';
+import { layout } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 import { addDays } from '@/utils/dates';
 import { useToday } from '@/utils/useToday';
@@ -26,11 +27,13 @@ interface Props {
 
 /** Add a top-up to an irregular allowance: new money, how many days it has to last, and what is left over. */
 export function TopUpSheet({ onClose }: Props) {
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const today = useToday();
   const settings = useSettingsStore((s) => s.settings);
   const saveSettings = useSettingsStore((s) => s.saveSettings);
   const expenses = useExpenseStore((s) => s.expenses);
+  const entries = useWalletStore((s) => s.entries);
   const addWalletEntry = useWalletStore((s) => s.addEntry);
 
   const [amount, setAmount] = useState(0);
@@ -39,7 +42,7 @@ export function TopUpSheet({ onClose }: Props) {
 
   if (!settings || settings.frequency !== 'irregular') return null;
 
-  const current = getDashboardBudget(settings, expenses, today);
+  const current = getDashboardBudget(settings, expenses, today, entries);
   const leftover = current.budget.status === 'active' ? current.budget.poolRemaining : 0;
   const carryOver = carry ? leftover : 0;
   const total = amount + carryOver;
@@ -48,7 +51,7 @@ export function TopUpSheet({ onClose }: Props) {
 
   const save = () => {
     if (amount <= 0) return;
-    saveSettings(buildTopUp({ settings, today, amount, days, carryOver }));
+    saveSettings({ ...buildTopUp({ settings, today, amount, days, carryOver }), absorbedIncomeIds: entries.map((e) => e.id) });
     addWalletEntry({ amount, note: 'Top-up', dateKey: today });
     onClose();
   };

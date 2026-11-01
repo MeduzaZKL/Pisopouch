@@ -1,8 +1,9 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { layout, palette, radius } from '@/theme';
+import { layout, radius } from '@/theme';
 
 import { NeuPressable } from './NeuPressable';
 
@@ -16,6 +17,7 @@ interface Props {
 }
 
 export function NeuChip({ label, onPress, selected, accessibilityLabel, style }: Props) {
+  const palette = usePalette();
   const on = selected === true;
 
   return (

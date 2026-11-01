@@ -1,10 +1,11 @@
+import { usePalette } from '@/theme/usePalette';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { NeuSurface } from '@/components/neu';
 import { buildHistory, loggedDaysIn, type HeatCell, type HeatLevel } from '@/features/expenses/history';
-import { layout, palette } from '@/theme';
+import { layout } from '@/theme';
 import type { DateKey, Expense } from '@/types';
 import { easeOut, MOTION, useNative } from '@/utils/anim';
 import { EnterView } from '@/components/ui/EnterView';
@@ -15,15 +16,6 @@ const WEEKS = 15;
 const GAP = 4;
 const LABEL_W = 16;
 const DAY_LABELS = ['M', '', 'W', '', 'F', '', ''];
-
-/** Blue ramps up with spending; red means past the limit. Empty days are a quiet gray. */
-const FILL: Record<HeatLevel, string> = {
-  none: '#E7E8EC',
-  1: '#BFE0F3',
-  2: '#6DB5DE',
-  3: palette.accent,
-  over: palette.red,
-};
 
 const monthShort = (key: DateKey) =>
   new Date(2000, parseDateKey(key).month - 1, 1).toLocaleDateString('en-US', { month: 'short' });
@@ -42,6 +34,15 @@ interface Props {
 
 /** A GitHub-style grid of the last 15 weeks: one square per day, colored by how much was spent. */
 export function ExpenseHeatmap({ expenses, today, typicalLimit }: Props) {
+  const palette = usePalette();
+  // Blue ramps up with spending; red means past the limit.
+  const FILL: Record<HeatLevel, string> = {
+    none: palette.heatmapEmpty,
+    1: palette.heatmapLow,
+    2: palette.accentMedium,
+    3: palette.accent,
+    over: palette.red,
+  };
   const { width } = useWindowDimensions();
   const [picked, setPicked] = useState<DateKey | null>(null);
   const reveal = useRef(new Animated.Value(0)).current;

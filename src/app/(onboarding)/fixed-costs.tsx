@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
@@ -15,7 +16,7 @@ import { DEFAULT_FIXED_COSTS, fixedCostKey, resolveFixedCosts, type FixedCostPre
 import { useGoNext } from '@/features/onboarding/useStepNavigation';
 import { useOnboardingStore } from '@/store/onboardingStore';
 import { usePresetStore } from '@/store/presetStore';
-import { palette } from '@/theme';
+
 import { formatPeso } from '@/utils/currency';
 import { toDateKey } from '@/utils/dates';
 
@@ -23,6 +24,7 @@ import { toDateKey } from '@/utils/dates';
 const MAX_AMOUNT = 999_999;
 
 export default function FixedCostsScreen() {
+  const palette = usePalette();
   const frequency = useOnboardingStore((s) => s.frequency);
   const amount = useOnboardingStore((s) => s.amount);
   const fixedCosts = useOnboardingStore((s) => s.fixedCosts);

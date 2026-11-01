@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
@@ -5,7 +6,7 @@ import { EnterView } from '@/components/ui/EnterView';
 import { SwipeToDeleteRow } from '@/components/ui/SwipeToDeleteRow';
 import { AppText } from '@/components/ui/AppText';
 import { iconForPreset } from '@/features/expenses/presets';
-import { extrudedShadow, palette } from '@/theme';
+import { extrudedShadow } from '@/theme';
 import type { Expense } from '@/types';
 import { formatPeso } from '@/utils/currency';
 
@@ -22,6 +23,7 @@ interface Props {
 
 /** Today's log. Swipe a row left to delete it. */
 export function ActivityFeed({ expenses, onDelete }: Props) {
+  const palette = usePalette();
   if (expenses.length === 0) {
     return (
       <View style={{ paddingVertical: 8 }}>

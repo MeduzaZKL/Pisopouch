@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useMemo, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
@@ -22,7 +23,7 @@ import { useExpenseStore } from '@/store/expenseStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import type { AllowanceEntry } from '@/types';
 import { useWalletHydrated, useWalletStore } from '@/store/walletStore';
-import { extrudedShadow, layout, palette } from '@/theme';
+import { extrudedShadow, layout } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 import { addDays, makeDateKey, parseDateKey } from '@/utils/dates';
 import { useToday } from '@/utils/useToday';
@@ -44,6 +45,7 @@ const dayLabel = (key: string): string => {
 };
 
 export default function WalletScreen() {
+  const palette = usePalette();
   const today = useToday();
   const hydrated = useWalletHydrated();
   const entries = useWalletStore((s) => s.entries);
@@ -58,7 +60,7 @@ export default function WalletScreen() {
   const [adjust, setAdjust] = useState<'fixed' | 'spent' | null>(null);
   const saveSettings = useSettingsStore((s) => s.saveSettings);
 
-  const summary = useMemo(() => getWalletSummary(settings, expenses, today), [settings, expenses, today]);
+  const summary = useMemo(() => getWalletSummary(settings, expenses, today, entries), [settings, expenses, today, entries]);
 
   const { thisMonth, last30 } = useMemo(() => {
     const { year, month } = parseDateKey(today);
@@ -77,7 +79,7 @@ export default function WalletScreen() {
     <TabTransition route="/wallet">
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.base }} edges={['top', 'bottom']}>
       <ScrollView
-        contentContainerStyle={{ paddingHorizontal: layout.screenPadding, paddingTop: 24, paddingBottom: TAB_BAR_CLEARANCE + 60, gap: 20 }}
+        contentContainerStyle={{ width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: layout.screenPadding, paddingTop: 24, paddingBottom: TAB_BAR_CLEARANCE + 60, gap: 20 }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -92,7 +94,7 @@ export default function WalletScreen() {
           <AppText variant="caption" tone="muted">
             Remaining allowance
           </AppText>
-          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1}>
+          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1} style={{ width: '100%' }}>
             {formatPeso(summary.remaining)}
           </AppText>
           {summary.state === 'active' && (
@@ -100,7 +102,7 @@ export default function WalletScreen() {
               <View style={{ height: 10, borderRadius: 5, backgroundColor: palette.base, overflow: 'hidden', marginTop: 6 }}>
                 <View
                   style={{
-                    width: `${summary.pool > 0 ? Math.round((summary.remaining / summary.pool) * 100) : 0}%`,
+                    width: `${summary.pool > 0 ? Math.min(100, Math.max(0, Math.round((summary.remaining / summary.pool) * 100))) : 0}%`,
                     height: '100%',
                     borderRadius: 5,
                     backgroundColor: summary.remaining === 0 ? palette.red : palette.teal,
@@ -167,6 +169,7 @@ export default function WalletScreen() {
           </View>
         )}
 
+        <AppText variant="caption" tone="muted">Your allowance plan is the starting budget. Add extra money to increase it, or record planned allowance without counting it twice. For an expired irregular period, use a top-up to start a new one.</AppText>
         <NeuButton label="Record money received" onPress={() => setOpen(true)} />
         {settings?.frequency === 'irregular' && (
           <NeuButton label="Add to my budget (top-up)" variant="secondary" onPress={() => setTopUpOpen(true)} />
@@ -187,7 +190,7 @@ export default function WalletScreen() {
                 Expected · {shortDay(summary.nextExpected)}
               </AppText>
               {settings && (
-                <AppText variant="label" tone="muted" numeric>
+                <AppText variant="label" tone="muted" numeric numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: '40%', flexShrink: 1 }}>
                   {formatPeso(settings.amount)}
                 </AppText>
               )}
@@ -226,10 +229,10 @@ export default function WalletScreen() {
                       boxShadow: extrudedShadow('sm'),
                     }}
                   >
-                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: palette.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 40, height: 40, flexShrink: 0, borderRadius: 20, backgroundColor: palette.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                       <Ionicons name="arrow-down" size={20} color={palette.accent} />
                     </View>
-                    <View style={{ flex: 1 }}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
                       <AppText variant="heading" numberOfLines={1}>
                         {e.note || 'Money received'}
                       </AppText>
@@ -237,7 +240,7 @@ export default function WalletScreen() {
                         {dayLabel(e.dateKey)}
                       </AppText>
                     </View>
-                    <AppText variant="heading" numeric>
+                    <AppText variant="heading" numeric numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: '45%', flexShrink: 1 }}>
                       +{formatPeso(e.amount)}
                     </AppText>
                   </Pressable>
@@ -255,6 +258,7 @@ export default function WalletScreen() {
         <ReceiveSheet
           today={today}
           entry={editing}
+          absorbed={settings?.absorbedIncomeIds?.includes(editing.id)}
           onClose={() => setEditing(null)}
           onSave={(input) => {
             updateEntry(editing.id, input);
@@ -305,19 +309,20 @@ export default function WalletScreen() {
 }
 
 function DetailRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  const palette = usePalette();
   return (
     <View style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <AppText variant="body" tone="muted" style={{ flex: 1 }}>
         {label}
       </AppText>
-      <AppText variant="label" numeric>
+      <AppText variant="label" numeric numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: '40%', flexShrink: 1 }}>
         {value}
       </AppText>
       <Pressable
         onPress={onEdit}
         accessibilityRole="button"
         accessibilityLabel={`Change ${label}, now ${value}`}
-        style={{ minHeight: 44, minWidth: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.base }}
+        style={{ minHeight: 44, minWidth: 44, flexShrink: 0, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.base }}
       >
         <Ionicons name="pencil" size={16} color={palette.ink} />
       </Pressable>

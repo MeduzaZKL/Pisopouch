@@ -1,10 +1,11 @@
+import { usePalette } from '@/theme/usePalette';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AmountSlider } from '@/components/ui/AmountSlider';
 import { AppText } from '@/components/ui/AppText';
 import { getSafeToSpend } from '@/features/budget';
-import { extrudedShadow, palette } from '@/theme';
+import { extrudedShadow } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 import { tapHaptic } from '@/utils/haptics';
 
@@ -18,6 +19,7 @@ const STEP = 5;
 
 /** "What if I spend ₱X?" Drag, see what is left today before logging anything. Nothing is saved until Log it. */
 export function WhatIfCard({ limit, spentToday, onLog }: Props) {
+  const palette = usePalette();
   const max = Math.max(100, Math.ceil((limit + 50) / STEP) * STEP);
   const [amount, setAmount] = useState(0);
   const value = Math.min(amount, max);
@@ -75,6 +77,7 @@ export function WhatIfCard({ limit, spentToday, onLog }: Props) {
 }
 
 function Step({ label, text, onPress }: { label: string; text: string; onPress: () => void }) {
+  const palette = usePalette();
   return (
     <Pressable
       onPress={onPress}

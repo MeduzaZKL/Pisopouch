@@ -1,7 +1,8 @@
+import { usePalette } from '@/theme/usePalette';
 import type { StyleProp, ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { layout, palette, radius } from '@/theme';
+import { layout, radius } from '@/theme';
 
 import { NeuPressable } from './NeuPressable';
 
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function NeuButton({ label, onPress, variant = 'primary', disabled = false, style }: Props) {
+  const palette = usePalette();
   const filled = variant === 'primary' && !disabled;
 
   return (

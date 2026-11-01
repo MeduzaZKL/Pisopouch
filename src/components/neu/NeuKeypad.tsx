@@ -1,8 +1,9 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { palette, radius } from '@/theme';
+import { radius } from '@/theme';
 
 import { NeuPressable } from './NeuPressable';
 
@@ -22,6 +23,7 @@ interface Props {
 }
 
 export function NeuKeypad({ onKey, keyHeight = 56 }: Props) {
+  const palette = usePalette();
   return (
     <View style={{ gap: 14 }}>
       {ROWS.map((row, i) => (

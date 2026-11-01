@@ -1,53 +1,60 @@
+import { usePalette } from '@/theme/usePalette';
 import { Redirect, router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Confetti } from '@/components/tour/Confetti';
-import { KuwiBubble } from '@/components/ui/KuwiBubble';
-import { WhatIfCard } from '@/components/dashboard/WhatIfCard';
-import { kuwiReaction, type KuwiEvent, type KuwiReaction } from '@/features/kuwi/lines';
-import { computeStreaks, MILESTONES } from '@/features/streak/streak';
 import { ActivityFeed } from '@/components/dashboard/ActivityFeed';
-import { PRESET_CATEGORY } from '@/features/expenses/categories';
-import type { ExpenseCategory } from '@/types';
-import { WeekStrip } from '@/components/dashboard/WeekStrip';
-import { currentWeek } from '@/features/stats/aggregate';
-import { useProfileStore } from '@/store/profileStore';
 import { CustomAmountSheet } from '@/components/dashboard/CustomAmountSheet';
 import { ExpenseHeatmap } from '@/components/dashboard/ExpenseHeatmap';
 import { HeroBudgetCard } from '@/components/dashboard/HeroBudgetCard';
-import { TourTarget } from '@/components/tour/TourTarget';
-import { useCurrentStep, useTutorialHydrated, useTutorialStore } from '@/store/tutorialStore';
 import { PresetGrid } from '@/components/dashboard/PresetGrid';
-import { TopUpSheet } from '@/components/dashboard/TopUpSheet';
 import { PresetPriceSheet } from '@/components/dashboard/PresetPriceSheet';
 import { SavingsGoalCard } from '@/components/dashboard/SavingsGoalCard';
+import { TopUpSheet } from '@/components/dashboard/TopUpSheet';
 import { UndoToast, type ToastState } from '@/components/dashboard/UndoToast';
+import { WeekStrip } from '@/components/dashboard/WeekStrip';
+import { WhatIfCard } from '@/components/dashboard/WhatIfCard';
+import { Confetti } from '@/components/tour/Confetti';
+import { TourTarget } from '@/components/tour/TourTarget';
 import { AppText } from '@/components/ui/AppText';
 import { TAB_BAR_CLEARANCE } from '@/components/ui/FloatingTabBar';
+import { Kuwi } from '@/components/ui/Kuwi';
+import { KuwiBubble } from '@/components/ui/KuwiBubble';
 import { TabTransition } from '@/components/ui/TabTransition';
 import { Wordmark } from '@/components/ui/Wordmark';
-import { Kuwi } from '@/components/ui/Kuwi';
 import { estimateTypicalDailyLimit } from '@/features/budget';
+import { PRESET_CATEGORY } from '@/features/expenses/categories';
 import { getDashboardBudget, getHeroModel, moodForTone } from '@/features/expenses/dashboard';
 import { resolvePresets, type Preset } from '@/features/expenses/presets';
+import { kuwiReaction, type KuwiEvent, type KuwiReaction } from '@/features/kuwi/lines';
+import { currentWeek } from '@/features/stats/aggregate';
+import { MILESTONES, computeStreaks } from '@/features/streak/streak';
 import { useExpenseStore, useExpensesHydrated } from '@/store/expenseStore';
 import { usePresetStore, usePresetsHydrated } from '@/store/presetStore';
+import { useProfileStore } from '@/store/profileStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import { extrudedShadow, layout, palette } from '@/theme';
+import { useCurrentStep, useTutorialHydrated, useTutorialStore } from '@/store/tutorialStore';
+import { useWalletHydrated, useWalletStore } from '@/store/walletStore';
+import { extrudedShadow, layout } from '@/theme';
+import type { ExpenseCategory } from '@/types';
 import { parseDateKey } from '@/utils/dates';
 import { useToday } from '@/utils/useToday';
 
 export default function HomeScreen() {
+  const palette = usePalette();
+  const entries = useWalletStore((s) => s.entries);
+  const walletHydrated = useWalletHydrated();
   const settings = useSettingsStore((s) => s.settings);
   const expenses = useExpenseStore((s) => s.expenses);
   const profileName = useProfileStore((s) => s.name);
+  const zeroSpendDays = useExpenseStore((s) => s.zeroSpendDays);
+  const checkIns = useMemo(() => [...expenses, ...zeroSpendDays.map((dateKey) => ({ dateKey }))], [expenses, zeroSpendDays]);
   const addExpense = useExpenseStore((s) => s.addExpense);
   const removeExpense = useExpenseStore((s) => s.removeExpense);
   const expensesHydrated = useExpensesHydrated();
   const presetsHydrated = usePresetsHydrated();
-  const hydrated = expensesHydrated && presetsHydrated;
+  const hydrated = expensesHydrated && presetsHydrated && walletHydrated;
   const today = useToday();
   const tutorialReady = useTutorialHydrated();
   const tourDone = useTutorialStore((s) => s.tourDone);
@@ -67,8 +74,8 @@ export default function HomeScreen() {
 
   const todaysExpenses = useMemo(() => expenses.filter((e) => e.dateKey === today), [expenses, today]);
   const hero = useMemo(
-    () => (settings ? getHeroModel(getDashboardBudget(settings, expenses, today)) : null),
-    [settings, expenses, today],
+    () => (settings ? getHeroModel(getDashboardBudget(settings, expenses, today, entries)) : null),
+    [settings, expenses, today, entries],
   );
 
   // Kuwi's reactions: a mood and a short line that fade away on their own.
@@ -121,12 +128,12 @@ export default function HomeScreen() {
     setToast({ id: expense.id, label, amount });
 
     const days = settings.schoolDays;
-    const before = computeStreaks(expenses, today, days).current;
-    const after = computeStreaks([...expenses, expense], today, days).current;
+    const before = computeStreaks(checkIns, today, days).current;
+    const after = computeStreaks([...checkIns, expense], today, days).current;
     if (after > before && MILESTONES.some((m) => m.days === after)) {
       say({ kind: 'milestone', days: after });
     } else {
-      const tone = getHeroModel(getDashboardBudget(settings, [...expenses, expense], today)).tone;
+      const tone = getHeroModel(getDashboardBudget(settings, [...expenses, expense], today, entries)).tone;
       say({ kind: 'logged', tone, firstToday: todaysExpenses.length === 0 });
     }
   };
@@ -171,7 +178,7 @@ export default function HomeScreen() {
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 }}>
           <View style={{ gap: 2 }}>
-            <Wordmark size={34} />
+            <Wordmark size={35} />
             <AppText variant="body" tone="muted">
               {greeting}
               {dateLabel}
@@ -183,7 +190,7 @@ export default function HomeScreen() {
               size={64}
               hopKey={todaysExpenses.length}
               onPress={() =>
-                say({ kind: 'tap', tone: hero.tone, streak: computeStreaks(expenses, today, settings.schoolDays).current, loggedToday: todaysExpenses.length > 0 })
+                say({ kind: 'tap', tone: hero.tone, streak: computeStreaks(checkIns, today, settings.schoolDays).current, loggedToday: todaysExpenses.length > 0 })
               }
             />
             {reaction && (
@@ -256,6 +263,9 @@ export default function HomeScreen() {
           <ActivityFeed expenses={todaysExpenses} onDelete={remove} />
         </View>
 
+        <Pressable onPress={() => router.push('/history')} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center', padding: 12, backgroundColor: palette.card, borderRadius: 16 }}>
+          <AppText variant="label">View and edit expense history →</AppText>
+        </Pressable>
         <WeekStrip week={currentWeek(expenses, today)} limit={hero.limit ?? 0} />
 
         <SavingsGoalCard />

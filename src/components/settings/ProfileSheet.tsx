@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
@@ -8,7 +9,7 @@ import { NeuButton, NeuPressable } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import type { Avatar as AvatarValue, KuwiAvatarMood } from '@/store/profileStore';
-import { layout, palette } from '@/theme';
+import { layout } from '@/theme';
 
 const MOODS: KuwiAvatarMood[] = ['happy', 'celebrate', 'sleep', 'worry'];
 const MAX_NAME = 20;
@@ -22,6 +23,7 @@ interface Props {
 
 /** Bottom sheet: change your name and picture. Pick a photo or one of Kuwi's faces. */
 export function ProfileSheet({ name: initialName, avatar: initialAvatar, onSave, onClose }: Props) {
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(initialName);
   const [avatar, setAvatar] = useState<AvatarValue>(initialAvatar);

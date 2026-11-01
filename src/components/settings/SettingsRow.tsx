@@ -1,9 +1,9 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { palette } from '@/theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -22,6 +22,7 @@ interface Props {
 
 /** One line in a settings group: icon, label, optional value, chevron. */
 export function SettingsRow({ icon, label, value, trailing, onPress, danger, last, accessibilityHint }: Props) {
+  const palette = usePalette();
   const color = danger ? palette.red : palette.ink;
   const content = (
     <View

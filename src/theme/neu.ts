@@ -57,9 +57,9 @@ export function ringShadow(color: string = palette.line, width = 1.5): BoxShadow
 }
 
 /** Nested tile: hairline ring plus a whisper of lift. */
-export function insetShadow(_size: NeuSize = 'md', _tone: InsetTone = 'surface'): BoxShadow {
+export function insetShadow(_size: NeuSize = 'md', _tone: InsetTone = 'surface', line: string = palette.line): BoxShadow {
   return build([
-    { x: 0, y: 0, blur: 0, spread: 1.5, color: palette.line },
+    { x: 0, y: 0, blur: 0, spread: 1.5, color: line },
     { x: 0, y: 1, blur: 3, color: 'rgba(16,19,25,0.05)' },
   ]);
 }

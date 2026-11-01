@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
@@ -10,7 +11,7 @@ import { Kuwi, type KuwiMood } from '@/components/ui/Kuwi';
 import { Wordmark } from '@/components/ui/Wordmark';
 import { useProfileStore } from '@/store/profileStore';
 import { useTutorialStore } from '@/store/tutorialStore';
-import { layout, palette } from '@/theme';
+import { layout } from '@/theme';
 
 type Phase = 'asleep' | 'waking' | 'hello' | 'name';
 
@@ -21,6 +22,7 @@ const MOOD: Record<Phase, KuwiMood> = { asleep: 'curled', waking: 'yawn', hello:
  * then asks what to call you. Tap anywhere to move faster.
  */
 export default function Welcome() {
+  const palette = usePalette();
   const [phase, setPhase] = useState<Phase>('asleep');
   const [name, setName] = useState('');
   const setWelcomed = useTutorialStore((s) => s.setWelcomed);

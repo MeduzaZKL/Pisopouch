@@ -1,7 +1,7 @@
+import { usePalette } from '@/theme/usePalette';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { palette } from '@/theme';
 
 import { NeuPressable } from './NeuPressable';
 
@@ -26,6 +26,7 @@ export function NeuDayCell({
   role = 'radio',
   accessibilityLabel,
 }: Props) {
+  const palette = usePalette();
   return (
     <NeuPressable
       onPress={onPress}

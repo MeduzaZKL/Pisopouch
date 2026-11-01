@@ -1,6 +1,5 @@
+import { usePalette } from '@/theme/usePalette';
 import { Text, View } from 'react-native';
-
-import { palette } from '@/theme';
 
 export const WORDMARK_FONT = 'PixelifySans_700Bold';
 
@@ -10,6 +9,7 @@ interface Props {
 
 /** "PisoPouch" in the pixel typeface from the logo, two-tone: Piso in ink, Pouch in blue. */
 export function Wordmark({ size = 32 }: Props) {
+  const palette = usePalette();
   return (
     <View accessible accessibilityRole="header" accessibilityLabel="PisoPouch">
       <Text

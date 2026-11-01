@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
@@ -8,7 +9,7 @@ import { AppText } from '@/components/ui/AppText';
 import { PulseRing } from '@/components/ui/PulseRing';
 import { categoryInfo, PRESET_CATEGORY } from '@/features/expenses/categories';
 import { type Preset } from '@/features/expenses/presets';
-import { palette, radius } from '@/theme';
+import { radius } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 
 const GAP = 14;
@@ -28,6 +29,7 @@ interface Props {
 
 /** Quick presets. One tap logs the expense; the tile sinks in and gives a light haptic tap while pressed. */
 export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }: Props) {
+  const palette = usePalette();
   const cell = useGridCell(3, GAP, 130);
   const [flash, setFlash] = useState<{ id: string; n: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,7 +75,7 @@ export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }
                 justifyContent: 'center',
               }}
             >
-              <Ionicons name="pencil" size={14} color={palette.white} />
+              <Ionicons name="pencil" size={14} color={palette.onAccent} />
             </View>
           )}
           <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: `${categoryInfo(PRESET_CATEGORY[preset.id] ?? 'other').color}24` }}>

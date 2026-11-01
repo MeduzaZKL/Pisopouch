@@ -1,7 +1,8 @@
+import { usePalette } from '@/theme/usePalette';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { layout, palette } from '@/theme';
+import { layout } from '@/theme';
 
 interface Option {
   id: string;
@@ -17,6 +18,7 @@ interface Props {
 
 /** Gray track with a white pill under the chosen option. Fits one row down to 320px wide. */
 export function Segmented({ options, value, onChange }: Props) {
+  const palette = usePalette();
   return (
     <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', padding: 4, borderRadius: 18, backgroundColor: palette.pressed }}>
       {options.map((o) => {

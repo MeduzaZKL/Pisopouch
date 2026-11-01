@@ -1,13 +1,15 @@
+import { usePalette } from '@/theme/usePalette';
 import { useEffect, useRef } from 'react';
 import { Animated } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { easeOut, MOTION, useNative, useReducedMotion } from '@/utils/anim';
-import { palette } from '@/theme';
+
 import { formatPeso } from '@/utils/currency';
 
 /** A small "✓ ₱13" that pops up from a tile when it logs, rises a few pixels and fades. 300ms. */
 export function LogChip({ amount }: { amount: number }) {
+  const palette = usePalette();
   const reduced = useReducedMotion();
   const p = useRef(new Animated.Value(0)).current;
 

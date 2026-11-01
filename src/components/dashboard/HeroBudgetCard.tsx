@@ -1,25 +1,16 @@
+import { usePalette } from '@/theme/usePalette';
 import { View } from 'react-native';
 
 import { NeuButton, NeuSurface } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import type { HeroModel, HeroTone } from '@/features/expenses/dashboard';
-import { extrudedShadow, palette } from '@/theme';
+import { extrudedShadow } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
 
 import { TickMeter } from './TickMeter';
 
-/** Status colors on the light card. Always paired with a word, never color alone. */
-const FILL: Record<HeroTone, string> = {
-  ok: palette.accent,
-  low: '#C98A16',
-  critical: palette.red,
-  over: palette.red,
-  rest: palette.inkSoft,
-  inactive: palette.inkSoft,
-};
-
-const POUCH = '#272D3A';
+const POUCH = '#39393e';
 const POUCH_STITCH = 'rgba(255,255,255,0.28)';
 const POUCH_TEXT_SOFT = '#C3CAD8';
 
@@ -34,6 +25,16 @@ interface Props {
 }
 
 export function HeroBudgetCard({ model, action }: Props) {
+  const palette = usePalette();
+  // Status colors always accompany a label.
+  const FILL: Record<HeroTone, string> = {
+    ok: palette.accent,
+    low: palette.warningText,
+    critical: palette.red,
+    over: palette.red,
+    rest: palette.inkSoft,
+    inactive: palette.inkSoft,
+  };
   const shownAmount = Math.round(useCountTo(model.amount));
   const showMeter = model.tone !== 'rest' && model.tone !== 'inactive';
 
@@ -52,7 +53,7 @@ export function HeroBudgetCard({ model, action }: Props) {
             height: 72,
             borderTopLeftRadius: 18,
             borderTopRightRadius: 18,
-            backgroundColor: '#C9CDD5',
+            backgroundColor: palette.pouchCard,
             paddingHorizontal: 16,
             paddingTop: 12,
             flexDirection: 'row',

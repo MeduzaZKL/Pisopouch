@@ -1,9 +1,10 @@
+import { usePalette } from '@/theme/usePalette';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import type { WeekDay } from '@/features/stats/aggregate';
-import { extrudedShadow, palette } from '@/theme';
+import { extrudedShadow } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 
 const HEIGHT = 56;
@@ -16,6 +17,7 @@ interface Props {
 
 /** Monday to Sunday at a glance: one track per day, today in a black circle. */
 export function WeekStrip({ week, limit }: Props) {
+  const palette = usePalette();
   const [picked, setPicked] = useState<string | null>(null);
   const pickedDay = week.find((d) => d.dateKey === picked);
   const total = week.reduce((t, d) => t + d.total, 0);
@@ -49,7 +51,7 @@ export function WeekStrip({ week, limit }: Props) {
                 <View style={{ height: h, borderRadius: 14, backgroundColor: over ? palette.red : palette.accent }} />
               </View>
               <View style={{ minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: d.isToday ? palette.ink : 'transparent' }}>
-                <AppText variant="caption" style={{ color: d.isToday ? palette.white : palette.inkSoft, fontWeight: d.isToday ? '700' : '500' }}>
+                <AppText variant="caption" style={{ color: d.isToday ? palette.base : palette.inkSoft, fontWeight: d.isToday ? '700' : '500' }}>
                   {d.letter}
                 </AppText>
               </View>

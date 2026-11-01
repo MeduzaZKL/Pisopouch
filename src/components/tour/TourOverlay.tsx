@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
@@ -7,7 +8,6 @@ import { Kuwi } from '@/components/ui/Kuwi';
 import { TOUR_STEPS } from '@/features/tour/steps';
 import { useExpenseStore } from '@/store/expenseStore';
 import { useTutorialStore } from '@/store/tutorialStore';
-import { palette } from '@/theme';
 
 import { Confetti } from './Confetti';
 import { getTourTarget } from './TourTarget';
@@ -28,6 +28,7 @@ interface Rect {
  * Tap anywhere (or "Next") to move on. The last card celebrates with confetti.
  */
 export function TourOverlay() {
+  const palette = usePalette();
   const step = useTutorialStore((s) => s.step);
   const goTo = useTutorialStore((s) => s.goTo);
   const finish = useTutorialStore((s) => s.finishTour);
@@ -55,9 +56,11 @@ export function TourOverlay() {
   const taskTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (current?.task !== 'log' || taskDone || expenseCount <= startCount.current || !newestId) return;
+    // Remove practice spending immediately. Only navigation waits for the celebration,
+    // so skipping or leaving this step cannot cancel removal of the expense.
+    removeExpense(newestId);
     setTaskDone(true);
     taskTimer.current = setTimeout(() => {
-      removeExpense(newestId);
       goTo((step ?? 0) + 1);
     }, 1100);
   }, [expenseCount, newestId, current, taskDone, step, goTo, removeExpense]);

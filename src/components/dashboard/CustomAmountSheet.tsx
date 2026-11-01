@@ -1,3 +1,4 @@
+import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -8,25 +9,32 @@ import { AmountDisplay } from '@/components/onboarding/AmountDisplay';
 import { AppText } from '@/components/ui/AppText';
 import { CATEGORIES, SUGGESTION_CATEGORY } from '@/features/expenses/categories';
 import { amountToText, applyKey, textToAmount } from '@/features/onboarding/amountInput';
-import type { ExpenseCategory } from '@/types';
-import { layout, palette } from '@/theme';
+import { addDays } from '@/utils/dates';
+import { useToday } from '@/utils/useToday';
+import type { Expense, ExpenseCategory } from '@/types';
+import { layout } from '@/theme';
 
 const MAX_LABEL = 30;
 const SUGGESTIONS = Object.keys(SUGGESTION_CATEGORY);
 
 interface Props {
   visible: boolean;
+  initial?: Expense;
+  allowDate?: boolean;
   onClose: () => void;
   /** `label` is what the person typed, trimmed; it may be empty. */
-  onLog: (amount: number, label: string, category: ExpenseCategory) => void;
+  onLog: (amount: number, label: string, category: ExpenseCategory, dateKey?: string) => void;
 }
 
 /** Bottom sheet for amounts that don't have a tile. Same single action: type it, tap Log. */
-export function CustomAmountSheet({ visible, onClose, onLog }: Props) {
+export function CustomAmountSheet({ visible, onClose, onLog, initial, allowDate = false }: Props) {
+  const palette = usePalette();
   const insets = useSafeAreaInsets();
-  const [amount, setAmount] = useState(0);
-  const [label, setLabel] = useState('');
-  const [category, setCategory] = useState<ExpenseCategory>('other');
+  const today = useToday();
+  const [dateKey, setDateKey] = useState(initial?.dateKey ?? today);
+  const [amount, setAmount] = useState(initial?.amount ?? 0);
+  const [label, setLabel] = useState(initial?.label ?? '');
+  const [category, setCategory] = useState<ExpenseCategory>(initial?.category ?? 'other');
 
   const reset = () => {
     setAmount(0);
@@ -41,7 +49,7 @@ export function CustomAmountSheet({ visible, onClose, onLog }: Props) {
 
   const log = () => {
     if (amount <= 0) return;
-    onLog(amount, label.trim(), category);
+    onLog(amount, label.trim(), category, allowDate ? dateKey : undefined);
     reset();
   };
 
@@ -77,7 +85,7 @@ export function CustomAmountSheet({ visible, onClose, onLog }: Props) {
           >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <AppText variant="title" accessibilityRole="header">
-              Other expense
+              {initial ? 'Edit expense' : 'Add expense'}
             </AppText>
             <NeuPressable
               onPress={close}
@@ -135,9 +143,17 @@ export function CustomAmountSheet({ visible, onClose, onLog }: Props) {
             </View>
           </View>
 
+          {allowDate && <View style={{ gap: 8 }}>
+            <AppText variant="label">Expense date: {dateKey}</AppText>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <NeuChip label="Previous day" onPress={() => setDateKey(addDays(dateKey, -1))} />
+              <NeuChip label="Next day" onPress={() => setDateKey(dateKey < today ? addDays(dateKey, 1) : today)} />
+              <NeuChip label="Today" onPress={() => setDateKey(today)} />
+            </View>
+          </View>}
           <AmountDisplay compact value={amount} caption="amount" />
           <NeuKeypad keyHeight={46} onKey={(key) => setAmount(textToAmount(applyKey(amountToText(amount), key, 5)))} />
-          <NeuButton label={amount > 0 ? `Log ${amount.toLocaleString('en-US')} pesos${label.trim() ? ` for ${label.trim()}` : ''}` : 'Enter an amount'} disabled={amount <= 0} onPress={log} />
+          <NeuButton label={amount > 0 ? `${initial ? 'Save' : 'Log'} ${amount.toLocaleString('en-US')} pesos${label.trim() ? ` for ${label.trim()}` : ''}` : 'Enter an amount'} disabled={amount <= 0} onPress={log} />
           </ScrollView>
         </Pressable>
       </Pressable>
