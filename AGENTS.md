@@ -1,5 +1,20 @@
 This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
 
+## UI changes
+
+- Preserve the existing screen layout and visual design by default. Extend the established design system instead of introducing a new look unless the user explicitly asks for a redesign.
+- When a request is limited to visual changes, keep behavior, data, navigation, and screen structure unchanged. Make only the requested appearance changes.
+- If the user asks to restore the original design, revert the visual changes from that request and retain the original layout and styling.
+
+## Color system and visual style
+
+- Use the shared tokens in `src/theme/colors.ts` for app surfaces, text, accents, status states, and category colors. Do not introduce one-off hex colors when a palette token fits.
+- Keep the palette warm and approachable: paper-like cream `base` (#F5F4EE), white `card`, deep leafy green `accent` (#18734E), dark green-tinted `ink` (#1B241E), and muted gray-green `inkSoft` (#59645B).
+- Use `accentSoft` for subtle green fills; `teal` for positive/success states; `amber` for caution or low-budget states; and `red` for destructive or over-budget states. Keep blue, purple, and coral for distinct category or illustration accents.
+- Pair status colors with labels or icons so meaning is never conveyed by color alone. Keep text contrast accessible, especially for text placed on colored surfaces.
+- Preserve the existing visual character: light page backgrounds, crisp white cards, soft restrained shadows, rounded surfaces, and calm accent use. Avoid gradients, heavy shadows, and broad saturated fills unless requested.
+- Update shared tokens first when changing the palette, and migrate relevant hard-coded colors to tokens so screens stay consistent across iOS, Android, and web.
+
 ## Expo has changed — do not trust your training data
 
 Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
