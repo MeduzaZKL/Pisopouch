@@ -1,11 +1,10 @@
-import { usePalette } from '@/theme/usePalette';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Pressable, View, useWindowDimensions } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { NeuSurface } from '@/components/neu';
 import { buildHistory, loggedDaysIn, type HeatCell, type HeatLevel } from '@/features/expenses/history';
-import { layout } from '@/theme';
+import { layout, palette } from '@/theme';
 import type { DateKey, Expense } from '@/types';
 import { easeOut, MOTION, useNative } from '@/utils/anim';
 import { EnterView } from '@/components/ui/EnterView';
@@ -16,6 +15,15 @@ const WEEKS = 15;
 const GAP = 4;
 const LABEL_W = 16;
 const DAY_LABELS = ['M', '', 'W', '', 'F', '', ''];
+
+/** Blue ramps up with spending; red means past the limit. Empty days are a quiet gray. */
+const fill = (): Record<HeatLevel, string> => ({
+  none: palette.heat0,
+  1: palette.heat1,
+  2: palette.heat2,
+  3: palette.accent,
+  over: palette.red,
+});
 
 const monthShort = (key: DateKey) =>
   new Date(2000, parseDateKey(key).month - 1, 1).toLocaleDateString('en-US', { month: 'short' });
@@ -34,15 +42,6 @@ interface Props {
 
 /** A GitHub-style grid of the last 15 weeks: one square per day, colored by how much was spent. */
 export function ExpenseHeatmap({ expenses, today, typicalLimit }: Props) {
-  const palette = usePalette();
-  // Blue ramps up with spending; red means past the limit.
-  const FILL: Record<HeatLevel, string> = {
-    none: palette.heatmapEmpty,
-    1: palette.heatmapLow,
-    2: palette.accentMedium,
-    3: palette.accent,
-    over: palette.red,
-  };
   const { width } = useWindowDimensions();
   const [picked, setPicked] = useState<DateKey | null>(null);
   const reveal = useRef(new Animated.Value(0)).current;
@@ -132,7 +131,7 @@ export function ExpenseHeatmap({ expenses, today, typicalLimit }: Props) {
                       width: cell,
                       height: cell,
                       borderRadius: 4,
-                      backgroundColor: FILL[c.level],
+                      backgroundColor: fill()[c.level],
                       boxShadow: c.dateKey === (picked ?? today) ? `0 0 0 2px ${palette.ink}` : undefined,
                     }}
                   />
@@ -156,12 +155,12 @@ export function ExpenseHeatmap({ expenses, today, typicalLimit }: Props) {
           Less
         </AppText>
         {(['none', 1, 2, 3] as HeatLevel[]).map((l) => (
-          <View key={String(l)} style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: FILL[l] }} />
+          <View key={String(l)} style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: fill()[l] }} />
         ))}
         <AppText variant="caption" tone="muted">
           More
         </AppText>
-        <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: FILL.over, marginLeft: 8 }} />
+        <View style={{ width: 12, height: 12, borderRadius: 3, backgroundColor: fill().over, marginLeft: 8 }} />
         <AppText variant="caption" tone="muted">
           Over limit
         </AppText>

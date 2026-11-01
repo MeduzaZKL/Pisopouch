@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useState, type ComponentProps } from 'react';
 import { View } from 'react-native';
@@ -7,7 +6,7 @@ import { NeuButton, NeuPressable, NeuSurface } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import { Kuwi } from '@/components/ui/Kuwi';
 import { useSettingsStore } from '@/store/settingsStore';
-
+import { palette } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
 
@@ -23,7 +22,6 @@ const TIPS: { icon: IconName; text: string }[] = [
 
 /** The savings goal: set it, change it, and a few small ways to reach it. */
 export function SavingsGoalCard() {
-  const palette = usePalette();
   const savingsGoal = useSettingsStore((s) => s.savingsGoal);
   const saveSavingsGoal = useSettingsStore((s) => s.saveSavingsGoal);
   const [sheetOpen, setSheetOpen] = useState(false);

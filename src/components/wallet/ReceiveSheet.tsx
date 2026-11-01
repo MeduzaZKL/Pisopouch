@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
@@ -8,7 +7,7 @@ import { NeuButton, NeuChip, NeuKeypad, NeuPressable } from '@/components/neu';
 import { AmountDisplay } from '@/components/onboarding/AmountDisplay';
 import { AppText } from '@/components/ui/AppText';
 import { amountToText, applyKey, textToAmount } from '@/features/onboarding/amountInput';
-import { layout } from '@/theme';
+import { layout, palette } from '@/theme';
 import type { AllowanceEntry, DateKey } from '@/types';
 import { addDays, parseDateKey } from '@/utils/dates';
 import { formatPeso } from '@/utils/currency';
@@ -24,23 +23,20 @@ interface Props {
   today: DateKey;
   /** Set when correcting an existing entry. */
   entry?: AllowanceEntry;
-  absorbed?: boolean;
   onClose: () => void;
-  onSave: (input: { amount: number; note: string; dateKey: DateKey; budgetEffect?: AllowanceEntry['budgetEffect'] }) => void;
+  onSave: (input: { amount: number; note: string; dateKey: DateKey }) => void;
 }
 
 /** Record money you actually received. It is never worked out from your expenses. */
-export function ReceiveSheet({ today, entry, absorbed = false, onClose, onSave }: Props) {
-  const palette = usePalette();
+export function ReceiveSheet({ today, entry, onClose, onSave }: Props) {
   const insets = useSafeAreaInsets();
-  const [budgetEffect, setBudgetEffect] = useState<AllowanceEntry['budgetEffect']>(entry?.budgetEffect ?? (entry ? 'included' : 'extra'));
   const [amount, setAmount] = useState(entry?.amount ?? 0);
   const [note, setNote] = useState(entry ? entry.note : 'Allowance');
   const [dateKey, setDateKey] = useState<DateKey>(entry?.dateKey ?? today);
 
   const save = () => {
     if (amount <= 0) return;
-    onSave({ amount, note: note.trim(), dateKey, budgetEffect });
+    onSave({ amount, note: note.trim(), dateKey });
   };
 
   return (
@@ -49,7 +45,7 @@ export function ReceiveSheet({ today, entry, absorbed = false, onClose, onSave }
         <Pressable
           accessibilityLabel="Close"
           onPress={onClose}
-          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16, 19, 25, 0.35)' }}
+          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: palette.scrim }}
         >
           <Pressable
             accessible={false}
@@ -137,12 +133,6 @@ export function ReceiveSheet({ today, entry, absorbed = false, onClose, onSave }
                 </View>
               </View>
 
-              {absorbed ? <AppText variant="caption" tone="muted">This receipt was already carried into a top-up. Edits update history only.</AppText> : <>
-              <AppText variant="label">How should this affect your budget?</AppText>
-              <NeuChip label="Extra money — add to budget" selected={budgetEffect === 'extra'} onPress={() => setBudgetEffect('extra')} />
-              <NeuChip label="Already included in my allowance" selected={budgetEffect !== 'extra'} onPress={() => setBudgetEffect('included')} />
-              <AppText variant="caption" tone="muted">Extra money increases the budget for the period it was received in. Scheduled allowance already in your plan should be marked as included.</AppText>
-              </>}
               <AmountDisplay compact value={amount} caption="received" />
               <NeuKeypad keyHeight={46} onKey={(key) => setAmount(textToAmount(applyKey(amountToText(amount), key, 6)))} />
               <NeuButton label={amount > 0 ? (entry ? `Update to ${formatPeso(amount)}` : `Save ${formatPeso(amount)}`) : 'Enter an amount'} disabled={amount <= 0} onPress={save} />

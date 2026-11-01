@@ -1,14 +1,15 @@
-import { usePalette } from '@/theme/usePalette';
 import { useRef, useState, type ReactNode } from 'react';
 import { Animated, Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 
 import {
   extrudedShadow,
   insetShadow,
+  palette,
   radius as radii,
   ringShadow,
   type InsetTone,
-  type NeuSize } from '@/theme';
+  type NeuSize,
+} from '@/theme';
 import { easeIn, easeOut, MOTION, useNative } from '@/utils/anim';
 import { tapHaptic } from '@/utils/haptics';
 
@@ -36,7 +37,7 @@ export function NeuPressable({
   selected = false,
   size = 'md',
   radius = radii.lg,
-  fill,
+  fill = palette.card,
   insetTone = 'surface',
   haptic = true,
   disabled,
@@ -45,8 +46,6 @@ export function NeuPressable({
   style,
   ...rest
 }: Props) {
-  const palette = usePalette();
-  fill ??= palette.card;
   const scale = useRef(new Animated.Value(1)).current;
   const [pressed, setPressed] = useState(false);
 
@@ -77,7 +76,7 @@ export function NeuPressable({
           boxShadow: selected
             ? ringShadow(palette.accent, 2)
             : pressed
-              ? insetShadow(size, insetTone, palette.line)
+              ? insetShadow(size, insetTone)
               : extrudedShadow(size),
           opacity: pressed && fill !== palette.card ? 0.88 : 1,
           transform: [{ scale }],

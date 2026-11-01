@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
 import { View } from 'react-native';
@@ -11,11 +10,10 @@ import { amountToText, applyKey, textToAmount } from '@/features/onboarding/amou
 import { PERIOD_LABEL } from '@/features/onboarding/copy';
 import { useGoNext } from '@/features/onboarding/useStepNavigation';
 import { useOnboardingStore } from '@/store/onboardingStore';
-
+import { palette } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 
 export default function SpentSoFarScreen() {
-  const palette = usePalette();
   const frequency = useOnboardingStore((s) => s.frequency);
   const amount = useOnboardingStore((s) => s.amount);
   const fixedCosts = useOnboardingStore((s) => s.fixedCosts);

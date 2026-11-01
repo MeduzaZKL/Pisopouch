@@ -1,5 +1,5 @@
-export const palette = {
-  /** Original light gray background with crisp white cards. */
+const LIGHT = {
+  /** App background: a flat light gray. Cards are white on top of it. */
   base: '#F2F2F4',
   /** Card and tile surface. */
   card: '#FFFFFF',
@@ -12,77 +12,97 @@ export const palette = {
   highlight: '#FFFFFF',
   shadow: '#D5D7DD',
 
-  ink: '#101319',
-  inkSoft: '#5B606B',
-  accent: '#0E78B8',
+  ink: '#101319', // 17:1 on base
+  /** Text on an `ink` fill (today's circle, for example). */
+  onInk: '#FFFFFF',
+  inkSoft: '#5B606B', // 5.8:1 on base
+  accent: '#0E78B8', // blue. White text on it is 4.8:1
   accentSoft: '#DCEEF9',
-  accentMedium: '#6DB5DE',
-  warningText: '#C98A16',
   teal: '#1E6F5C',
   amber: '#E9B44C',
-  amberSoft: '#FBF0D7',
-  blue: '#0E78B8',
-  blueSoft: '#D8EAF4',
-  purple: '#7A5BC7',
-  coral: '#E4574B',
-  categoryOther: '#8A909C',
-  heatmapEmpty: '#E7E8EC',
-  heatmapLow: '#BFE0F3',
-  pouchCard: '#C9CDD5',
   red: '#B3261E',
+  /** Always white: text and icons on accent, teal, red and the dark pouch. */
   white: '#FFFFFF',
-  onAccent: '#FFFFFF',
-  hero: '#0E5F94',
-  onHero: '#FFFFFF',
-  heroMuted: 'rgba(255,255,255,0.85)',
-  heroInset: 'rgba(255,255,255,0.12)',
-  heroTile: 'rgba(255,255,255,0.15)',
-  navigation: '#1F2430',
-  navigationActive: '#3A4152',
-  navigationText: '#FFFFFF',
-  navigationHighlight: 'rgba(255,255,255,0.16)',
-  navigationShade: 'rgba(8,14,20,0.28)',
-} as const;
 
-export const darkPalette: { [K in keyof typeof palette]: string } = {
-  ...palette,
-  base: '#1C2027',
-  card: '#282E38',
-  line: '#3A4351',
-  pressed: '#343F4E',
-  track: '#465467',
-  highlight: '#394658',
-  shadow: '#11151C',
-  ink: '#EEF1F6',
-  inkSoft: '#B4BFCE',
-  accent: '#8CC9EC',
-  accentSoft: '#293F53',
-  accentMedium: '#4F8FB8',
-  warningText: '#E8BB66',
-  teal: '#69B78B',
-  amber: '#E8BB66',
-  amberSoft: '#493E29',
-  blue: '#83BDDC',
-  blueSoft: '#2A3D48',
-  purple: '#B5A0DF',
-  coral: '#E99C8E',
-  red: '#F29D95',
-  onAccent: '#16293A',
-  hero: '#29465F',
-  onHero: '#EEF4FA',
-  heroMuted: '#C0D3E3',
-  heroInset: '#34536C',
-  heroTile: '#466A87',
-  navigation: '#1F2430',
-  navigationActive: '#3A4152',
-  navigationText: '#EEF3FA',
-  categoryOther: '#B4BFCE',
-  heatmapEmpty: '#3A4351',
-  heatmapLow: '#293F53',
-  pouchCard: '#465467',
-  navigationHighlight: 'rgba(255,255,255,0.12)',
-  navigationShade: 'rgba(5,10,7,0.40)',
+  // Fixed-colour surfaces that need their own value per theme.
+  pouch: '#272D3A',
+  pouchFlap: '#C9CDD5',
+  pouchHole: '#161A22',
+  pouchTextSoft: '#C3CAD8',
+  tabBar: '#1F2430',
+  tabPill: '#3A4152',
+  scrim: 'rgba(16, 19, 25, 0.35)',
+  dim: 'rgba(16, 19, 25, 0.66)',
+  barIdle: '#9CCBE8',
+  heat0: '#E7E8EC',
+  heat1: '#BFE0F3',
+  heat2: '#6DB5DE',
+  streakHero: '#0E5F94',
+  warn: '#C98A16',
+  /** Depth: a soft blue wash behind the top of each screen, and gradient ends for cards, buttons and the pouch. */
+  glow: '#DDEBF7',
+  cardTop: '#FFFFFF',
+  cardBottom: '#F8F9FB',
+  accentTop: '#2C95D3',
+  pouchTop: '#3A4254',
+  tabBarTop: '#2C3342',
+  /** RGB of the drop shadow and how strong it is. */
+  shadowRgb: '16,19,25',
+  shadowBoost: 1,
 };
+
+/** Soft dark: a deep blue-gray, never pure black, with the same blue accent lifted a little. */
+const DARK: typeof LIGHT = {
+  base: '#14171D',
+  card: '#1E222A',
+  line: '#2C313B',
+  pressed: '#272C35',
+  track: '#363C48',
+  highlight: '#1E222A',
+  shadow: '#0B0D11',
+
+  ink: '#ECEEF2',
+  onInk: '#14171D',
+  inkSoft: '#A2A8B5',
+  accent: '#1C84CA',
+  accentSoft: '#1A3246',
+  teal: '#2A8F73',
+  amber: '#E9B44C',
+  red: '#D5584F',
+  white: '#FFFFFF',
+
+  pouch: '#2B3242',
+  pouchFlap: '#3B4356',
+  pouchHole: '#12151B',
+  pouchTextSoft: '#C3CAD8',
+  tabBar: '#262B36',
+  tabPill: '#3A4152',
+  scrim: 'rgba(0, 0, 0, 0.55)',
+  dim: 'rgba(0, 0, 0, 0.75)',
+  barIdle: '#2F5C7D',
+  heat0: '#262B34',
+  heat1: '#1F4560',
+  heat2: '#2C6E9C',
+  streakHero: '#12557F',
+  warn: '#E0A12B',
+  glow: '#1B2A3C',
+  cardTop: '#242934',
+  cardBottom: '#1D2129',
+  accentTop: '#2E97DB',
+  pouchTop: '#3A4358',
+  tabBarTop: '#2E3543',
+  shadowRgb: '0,0,0',
+  shadowBoost: 3,
+};
+
+export type Palette = { [K in keyof typeof LIGHT]: (typeof LIGHT)[K] extends number ? number : string };
+export type Scheme = 'light' | 'dark';
+
+/**
+ * The live colours. Everything reads from this object at render time, and `applyScheme` rewrites it
+ * in place, so a screen that re-renders picks up the new theme.
+ */
+export const palette: Palette = { ...LIGHT };
 
 export const colors = {
   background: palette.base,
@@ -92,7 +112,7 @@ export const colors = {
   accent: palette.accent,
   onAccent: palette.white,
   success: palette.teal,
-} as const;
+};
 
 /** Hero card colors per budget level. 'over' and 'critical' share red, so always pair color with text. */
 export const budgetColors = {
@@ -100,4 +120,26 @@ export const budgetColors = {
   low: { background: palette.amber, text: palette.ink },
   critical: { background: palette.red, text: palette.white },
   over: { background: palette.red, text: palette.white },
-} as const;
+};
+
+let current: Scheme = 'light';
+export const currentScheme = (): Scheme => current;
+
+/** Switches every colour above to the light or dark set. */
+export function applyScheme(scheme: Scheme): void {
+  current = scheme;
+  Object.assign(palette, scheme === 'dark' ? DARK : LIGHT);
+  Object.assign(colors, {
+    background: palette.base,
+    surface: palette.card,
+    text: palette.ink,
+    textMuted: palette.inkSoft,
+    accent: palette.accent,
+    onAccent: palette.white,
+    success: palette.teal,
+  });
+  budgetColors.ok = { background: palette.teal, text: palette.white };
+  budgetColors.low = { background: palette.amber, text: scheme === 'dark' ? DARK.onInk : palette.ink };
+  budgetColors.critical = { background: palette.red, text: palette.white };
+  budgetColors.over = { background: palette.red, text: palette.white };
+}

@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
@@ -7,12 +6,13 @@ import { AppText } from '@/components/ui/AppText';
 import { Kuwi } from '@/components/ui/Kuwi';
 import { TOUR_STEPS } from '@/features/tour/steps';
 import { useExpenseStore } from '@/store/expenseStore';
+import { useTheme } from '@/store/themeStore';
 import { useTutorialStore } from '@/store/tutorialStore';
+import { palette } from '@/theme';
 
 import { Confetti } from './Confetti';
 import { getTourTarget } from './TourTarget';
 
-const DIM = 'rgba(16, 19, 25, 0.66)';
 const PAD = 8;
 const CARD_MARGIN = 16;
 
@@ -28,7 +28,7 @@ interface Rect {
  * Tap anywhere (or "Next") to move on. The last card celebrates with confetti.
  */
 export function TourOverlay() {
-  const palette = usePalette();
+  useTheme();
   const step = useTutorialStore((s) => s.step);
   const goTo = useTutorialStore((s) => s.goTo);
   const finish = useTutorialStore((s) => s.finishTour);
@@ -56,11 +56,9 @@ export function TourOverlay() {
   const taskTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (current?.task !== 'log' || taskDone || expenseCount <= startCount.current || !newestId) return;
-    // Remove practice spending immediately. Only navigation waits for the celebration,
-    // so skipping or leaving this step cannot cancel removal of the expense.
-    removeExpense(newestId);
     setTaskDone(true);
     taskTimer.current = setTimeout(() => {
+      removeExpense(newestId);
       goTo((step ?? 0) + 1);
     }, 1100);
   }, [expenseCount, newestId, current, taskDone, step, goTo, removeExpense]);
@@ -186,7 +184,7 @@ export function TourOverlay() {
 }
 
 function Dim({ style, onPress }: { style: object; onPress?: () => void }) {
-  const base = { position: 'absolute', backgroundColor: DIM } as const;
+  const base = { position: 'absolute', backgroundColor: palette.dim } as const;
   return onPress ? (
     <Pressable onPress={onPress} accessibilityLabel="Next" style={[base, style]} />
   ) : (

@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
@@ -9,7 +8,7 @@ import { NeuButton, NeuPressable } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import { Avatar } from '@/components/ui/Avatar';
 import type { Avatar as AvatarValue, KuwiAvatarMood } from '@/store/profileStore';
-import { layout } from '@/theme';
+import { layout, palette } from '@/theme';
 
 const MOODS: KuwiAvatarMood[] = ['happy', 'celebrate', 'sleep', 'worry'];
 const MAX_NAME = 20;
@@ -23,7 +22,6 @@ interface Props {
 
 /** Bottom sheet: change your name and picture. Pick a photo or one of Kuwi's faces. */
 export function ProfileSheet({ name: initialName, avatar: initialAvatar, onSave, onClose }: Props) {
-  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [name, setName] = useState(initialName);
   const [avatar, setAvatar] = useState<AvatarValue>(initialAvatar);
@@ -64,7 +62,7 @@ export function ProfileSheet({ name: initialName, avatar: initialAvatar, onSave,
         <Pressable
           accessibilityLabel="Close"
           onPress={onClose}
-          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16, 19, 25, 0.35)' }}
+          style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: palette.scrim }}
         >
           <Pressable
             accessible={false}

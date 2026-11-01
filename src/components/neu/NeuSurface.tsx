@@ -1,8 +1,7 @@
-import { usePalette } from '@/theme/usePalette';
 import type { ReactNode } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { extrudedShadow, insetShadow, radius as radii, type NeuSize } from '@/theme';
+import { cardFill, extrudedShadow, insetShadow, palette, radius as radii, type NeuSize } from '@/theme';
 
 export type NeuVariant = 'extruded' | 'inset' | 'flat';
 
@@ -16,13 +15,13 @@ interface Props {
 }
 
 export function NeuSurface({ variant = 'extruded', size = 'md', radius = radii.lg, style, children }: Props) {
-  const palette = usePalette();
   return (
     <View
       style={[
         { backgroundColor: palette.card, borderRadius: radius },
+        variant === 'extruded' && cardFill(),
         variant === 'extruded' && { boxShadow: extrudedShadow(size) },
-        variant === 'inset' && { boxShadow: insetShadow(size, 'surface', palette.line) },
+        variant === 'inset' && { boxShadow: insetShadow(size) },
         style,
       ]}
     >

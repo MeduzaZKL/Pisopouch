@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { Redirect } from 'expo-router';
 import { View } from 'react-native';
@@ -9,12 +8,12 @@ import { AppText } from '@/components/ui/AppText';
 import { WEEK_ORDER } from '@/features/onboarding/copy';
 import { useGoNext } from '@/features/onboarding/useStepNavigation';
 import { useOnboardingStore } from '@/store/onboardingStore';
+import { palette } from '@/theme';
 
 const MIN_COVER_DAYS = 1;
 const MAX_COVER_DAYS = 60;
 
 export default function TimingScreen() {
-  const palette = usePalette();
   const frequency = useOnboardingStore((s) => s.frequency);
   const payWeekday = useOnboardingStore((s) => s.payWeekday);
   const payDay = useOnboardingStore((s) => s.payDay);

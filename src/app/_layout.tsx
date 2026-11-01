@@ -1,25 +1,33 @@
-import { usePalette } from '@/theme/usePalette';
 import { useFonts } from 'expo-font';
+import { useEffect } from 'react';
+import { Appearance } from 'react-native';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useAppearanceStore, useAppearanceHydrated } from '@/store/appearanceStore';
 
 import { MainTabBar } from '@/components/ui/MainTabBar';
 import { TourOverlay } from '@/components/tour/TourOverlay';
-
+import { useTheme, useThemeHydrated, useThemeStore } from '@/store/themeStore';
+import { palette } from '@/theme';
 import { FONT_FILES } from '@/theme/typography';
 
 export default function RootLayout() {
-  const palette = usePalette();
-  const darkMode = useAppearanceStore((s) => s.darkMode);
-  const appearanceHydrated = useAppearanceHydrated();
   // If the font fails to load, the app still opens with the system font instead of hanging.
   const [loaded, error] = useFonts({ PixelifySans_700Bold: require('../../assets/fonts/PixelifySans-Bold.ttf'), ...FONT_FILES });
-  if ((!loaded && !error) || !appearanceHydrated) return null;
+  const scheme = useTheme();
+  const themeReady = useThemeHydrated();
+  const sync = useThemeStore((s) => s.sync);
+
+  // "System" follows the phone, including when it switches at sunset.
+  useEffect(() => {
+    const sub = Appearance.addChangeListener(() => sync());
+    return () => sub.remove();
+  }, [sync]);
+
+  if ((!loaded && !error) || !themeReady) return null;
 
   return (
     <>
-      <StatusBar style={darkMode ? 'light' : 'dark'} />
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           headerShown: false,

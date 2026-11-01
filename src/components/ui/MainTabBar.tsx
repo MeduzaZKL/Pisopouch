@@ -1,5 +1,6 @@
 import { router, usePathname } from 'expo-router';
 
+import { useTheme } from '@/store/themeStore';
 import { useCurrentStep } from '@/store/tutorialStore';
 import { FloatingTabBar, type TabItem } from '@/components/ui/FloatingTabBar';
 
@@ -18,6 +19,7 @@ const TAB_PATHS = ['/home', '/streak', '/wallet', '/stats', '/settings'];
  * pill animates) while screens change. It only shows on the five tab screens.
  */
 export function MainTabBar() {
+  useTheme();
   const pathname = usePathname();
   const step = useCurrentStep();
   if (!TAB_PATHS.some((p) => pathname.startsWith(p))) return null;

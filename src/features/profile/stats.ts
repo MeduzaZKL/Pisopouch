@@ -16,7 +16,7 @@ export interface ProfileStats {
  * - Days that are not school days are skipped when empty (a quiet weekend keeps the streak),
  *   but still count if something was logged on them.
  */
-export function computeStats(expenses: Expense[], today: DateKey, schoolDays?: Weekday[], zeroSpendDays: DateKey[] = []): ProfileStats {
-  const { current, loggedDays } = computeStreaks([...expenses, ...zeroSpendDays.map((dateKey) => ({ dateKey }))], today, schoolDays ?? []);
+export function computeStats(expenses: Expense[], today: DateKey, schoolDays?: Weekday[]): ProfileStats {
+  const { current, loggedDays } = computeStreaks(expenses, today, schoolDays ?? []);
   return { streak: current, totalDays: loggedDays, transactions: expenses.length };
 }

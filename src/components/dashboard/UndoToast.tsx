@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { useEffect, useRef } from 'react';
 import { Animated, Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NeuPressable } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import { TAB_BAR_CLEARANCE } from '@/components/ui/FloatingTabBar';
-import { extrudedShadow, radius } from '@/theme';
+import { extrudedShadow, palette, radius } from '@/theme';
 import { easeOut, MOTION } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
 
@@ -28,7 +27,6 @@ interface Props {
 
 /** Bottom-right "logged" confirmation with an Undo button. Disappears on its own after UNDO_MS. */
 export function UndoToast({ toast, onUndo, onDismiss }: Props) {
-  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const progress = useRef(new Animated.Value(0)).current;
   const dismissRef = useRef(onDismiss);

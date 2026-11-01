@@ -1,18 +1,25 @@
-import { usePalette } from '@/theme/usePalette';
 import { View } from 'react-native';
 
 import { NeuButton, NeuSurface } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import type { HeroModel, HeroTone } from '@/features/expenses/dashboard';
-import { extrudedShadow } from '@/theme';
+import { extrudedShadow, gradient, palette } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
 
 import { TickMeter } from './TickMeter';
 
-const POUCH = '#39393e';
+/** Status colors on the light card. Always paired with a word, never color alone. */
+const fills = (): Record<HeroTone, string> => ({
+  ok: palette.accent,
+  low: palette.warn,
+  critical: palette.red,
+  over: palette.red,
+  rest: palette.inkSoft,
+  inactive: palette.inkSoft,
+});
+
 const POUCH_STITCH = 'rgba(255,255,255,0.28)';
-const POUCH_TEXT_SOFT = '#C3CAD8';
 
 /**
  * The number the whole app is built around: what is safe to spend today.
@@ -25,16 +32,6 @@ interface Props {
 }
 
 export function HeroBudgetCard({ model, action }: Props) {
-  const palette = usePalette();
-  // Status colors always accompany a label.
-  const FILL: Record<HeroTone, string> = {
-    ok: palette.accent,
-    low: palette.warningText,
-    critical: palette.red,
-    over: palette.red,
-    rest: palette.inkSoft,
-    inactive: palette.inkSoft,
-  };
   const shownAmount = Math.round(useCountTo(model.amount));
   const showMeter = model.tone !== 'rest' && model.tone !== 'inactive';
 
@@ -53,7 +50,8 @@ export function HeroBudgetCard({ model, action }: Props) {
             height: 72,
             borderTopLeftRadius: 18,
             borderTopRightRadius: 18,
-            backgroundColor: palette.pouchCard,
+            backgroundColor: palette.pouchFlap,
+            ...gradient('linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0))'),
             paddingHorizontal: 16,
             paddingTop: 12,
             flexDirection: 'row',
@@ -63,7 +61,7 @@ export function HeroBudgetCard({ model, action }: Props) {
         >
           <AppText variant="label">PisoPouch</AppText>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: FILL[model.tone] }} />
+            <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: fills()[model.tone] }} />
             <AppText variant="label">{model.status}</AppText>
           </View>
         </View>
@@ -73,7 +71,8 @@ export function HeroBudgetCard({ model, action }: Props) {
           style={{
             marginTop: -24,
             borderRadius: 28,
-            backgroundColor: POUCH,
+            backgroundColor: palette.pouch,
+            ...gradient(`linear-gradient(155deg, ${palette.pouchTop}, ${palette.pouch} 60%)`),
             padding: 8,
             boxShadow: extrudedShadow('lg'),
           }}
@@ -90,9 +89,9 @@ export function HeroBudgetCard({ model, action }: Props) {
               gap: 2,
             }}
           >
-            <View style={{ position: 'absolute', top: 12, left: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: '#161A22' }} />
-            <View style={{ position: 'absolute', top: 12, right: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: '#161A22' }} />
-            <AppText variant="caption" style={{ color: POUCH_TEXT_SOFT }}>
+            <View style={{ position: 'absolute', top: 12, left: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: palette.pouchHole }} />
+            <View style={{ position: 'absolute', top: 12, right: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: palette.pouchHole }} />
+            <AppText variant="caption" style={{ color: palette.pouchTextSoft }}>
               {model.caption}
             </AppText>
             <AppText variant="display" numeric style={{ color: palette.white }}>
@@ -108,7 +107,7 @@ export function HeroBudgetCard({ model, action }: Props) {
             <StatTile label="Spent today" value={model.spentToday} />
             <StatTile label="Daily limit" value={model.limit} />
           </View>
-          <TickMeter ratio={model.usedRatio} color={FILL[model.tone]} />
+          <TickMeter ratio={model.usedRatio} color={fills()[model.tone]} />
         </NeuSurface>
       ) : (
         <View style={{ gap: 12 }}>

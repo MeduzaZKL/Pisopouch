@@ -1,6 +1,7 @@
-import { usePalette } from '@/theme/usePalette';
 import { useRef, useState } from 'react';
 import { PanResponder, View, type AccessibilityActionEvent, type LayoutChangeEvent } from 'react-native';
+
+import { palette } from '@/theme';
 
 const THUMB = 28;
 
@@ -15,7 +16,6 @@ interface Props {
 
 /** A drag-to-set slider. Screen readers can adjust it with increment/decrement. */
 export function AmountSlider({ value, min = 0, max, step = 5, onChange, label }: Props) {
-  const palette = usePalette();
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
   const startX = useRef(0);

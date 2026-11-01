@@ -1,10 +1,9 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import type { ComponentProps } from 'react';
 import { View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
-import { extrudedShadow, radius, ringShadow } from '@/theme';
+import { extrudedShadow, palette, radius, ringShadow } from '@/theme';
 
 import { NeuPressable } from './NeuPressable';
 
@@ -20,7 +19,6 @@ interface Props {
 
 /** A single-choice card. Selecting it sinks the card and raises its icon out of the tray. */
 export function OptionCard({ icon, title, description, selected, onPress }: Props) {
-  const palette = usePalette();
   return (
     <NeuPressable
       onPress={onPress}

@@ -1,8 +1,10 @@
-import { usePalette } from '@/theme/usePalette';
 import { Stack } from 'expo-router';
 
+import { useTheme } from '@/store/themeStore';
+import { palette } from '@/theme';
+
 export default function OnboardingLayout() {
-  const palette = usePalette();
+  useTheme();
   return (
     <Stack
       screenOptions={{

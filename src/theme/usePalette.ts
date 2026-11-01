@@ -1,8 +1,5 @@
-import { useAppearanceStore } from '@/store/appearanceStore';
+import { palette } from './colors';
 
-import { darkPalette, palette } from './colors';
-
-/** Subscribe to appearance so mounted screens and sheets update without remounting. */
 export function usePalette() {
-  return useAppearanceStore((s) => s.darkMode) ? darkPalette : palette;
+  return palette;
 }

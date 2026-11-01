@@ -1,9 +1,7 @@
-import { usePalette } from '@/theme/usePalette';
 import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { NeuButton } from '@/components/neu';
 import { MonthCalendar } from '@/components/streak/MonthCalendar';
 import { Milestones } from '@/components/streak/Milestones';
 import { ReminderCard } from '@/components/streak/ReminderCard';
@@ -18,8 +16,9 @@ import { computeStreaks, weekDays } from '@/features/streak/streak';
 import { useExpenseStore, useExpensesHydrated } from '@/store/expenseStore';
 import { useReminderHydrated, useReminderStore, type ReminderSettings } from '@/store/reminderStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import { extrudedShadow, layout } from '@/theme';
+import { extrudedShadow, layout, palette } from '@/theme';
 import { parseDateKey } from '@/utils/dates';
+import { useTheme } from '@/store/themeStore';
 import { useToday } from '@/utils/useToday';
 
 const NOTES: Partial<Record<ReminderResult, string>> = {
@@ -29,13 +28,10 @@ const NOTES: Partial<Record<ReminderResult, string>> = {
 };
 
 export default function StreakScreen() {
-  const palette = usePalette();
+  useTheme();
   const today = useToday();
   const hydrated = useExpensesHydrated() && useReminderHydrated();
   const expenses = useExpenseStore((s) => s.expenses);
-  const zeroSpendDays = useExpenseStore((s) => s.zeroSpendDays);
-  const toggleZeroSpend = useExpenseStore((s) => s.toggleZeroSpend);
-  const checkIns = useMemo(() => [...expenses, ...zeroSpendDays.map((dateKey) => ({ dateKey }))], [expenses, zeroSpendDays]);
   const schoolDays = useSettingsStore((s) => s.settings?.schoolDays) ?? [];
   const reminder = useReminderStore();
   const setReminder = useReminderStore((s) => s.set);
@@ -44,8 +40,8 @@ export default function StreakScreen() {
   const { year: ty, month: tm } = parseDateKey(today);
   const [shown, setShown] = useState<{ year: number; month: number }>({ year: ty, month: tm });
 
-  const summary = useMemo(() => computeStreaks(checkIns, today, schoolDays), [checkIns, today, schoolDays]);
-  const week = useMemo(() => weekDays(today, checkIns, schoolDays), [today, checkIns, schoolDays]);
+  const summary = useMemo(() => computeStreaks(expenses, today, schoolDays), [expenses, today, schoolDays]);
+  const week = useMemo(() => weekDays(today, expenses, schoolDays), [today, expenses, schoolDays]);
 
   if (!hydrated) return null;
 
@@ -67,7 +63,7 @@ export default function StreakScreen() {
 
   return (
     <TabTransition route="/streak">
-    <SafeAreaView style={{ flex: 1, backgroundColor: palette.base }} edges={['top', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top', 'bottom']}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: layout.screenPadding, paddingTop: 24, paddingBottom: TAB_BAR_CLEARANCE + 60, gap: 22 }}
         showsVerticalScrollIndicator={false}
@@ -87,18 +83,15 @@ export default function StreakScreen() {
           <Stat label="Days checked in" value={summary.loggedDays} unit={summary.loggedDays === 1 ? 'day' : 'days'} />
         </View>
         <AppText variant="caption" tone="muted" style={{ marginTop: -10 }}>
-          Logging expenses and zero-spending check-ins both count. Days off never break it.
+          Your streak counts days you log, not how much you spend. Days off never break it.
         </AppText>
 
-        {!expenses.some((e) => e.dateKey === today) && (
-          <NeuButton label={zeroSpendDays.includes(today) ? 'Checked in: no spending today · Undo' : 'I spent nothing today'} onPress={() => toggleZeroSpend(today)} />
-        )}
         <Section title="Activity">
           <MonthCalendar
             year={shown.year}
             month={shown.month}
             today={today}
-            expenses={checkIns}
+            expenses={expenses}
             schoolDays={schoolDays}
             canGoBack={canGoBack}
             canGoForward={canGoForward}
@@ -138,7 +131,6 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 function Stat({ label, value, unit }: { label: string; value: number; unit: string }) {
-  const palette = usePalette();
   return (
     <View
       accessible

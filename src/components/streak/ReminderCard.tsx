@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, Switch, View } from 'react-native';
 
@@ -7,7 +6,7 @@ import { AppText } from '@/components/ui/AppText';
 import { formatTime } from '@/features/reminders/schedule';
 import type { ReminderSettings } from '@/store/reminderStore';
 import type { Weekday } from '@/types';
-import { extrudedShadow } from '@/theme';
+import { extrudedShadow, palette, cardFill } from '@/theme';
 
 /** Monday first, matching the calendar. */
 const DAYS: { day: Weekday; letter: string; name: string }[] = [
@@ -29,7 +28,6 @@ interface Props {
 
 /** An optional, gentle nudge. Off by default; you choose the time and the days. */
 export function ReminderCard({ settings, onChange, note }: Props) {
-  const palette = usePalette();
   const total = settings.hour * 60 + settings.minute;
   const shift = (delta: number) => {
     const t = (total + delta + 1440) % 1440;
@@ -39,7 +37,7 @@ export function ReminderCard({ settings, onChange, note }: Props) {
     onChange({ days: settings.days.includes(day) ? settings.days.filter((d) => d !== day) : [...settings.days, day] });
 
   return (
-    <View style={{ backgroundColor: palette.card, borderRadius: 22, padding: 16, gap: 14, boxShadow: extrudedShadow('md') }}>
+    <View style={{ ...cardFill(), borderRadius: 22, padding: 16, gap: 14, boxShadow: extrudedShadow('md') }}>
       <Pressable
         onPress={() => onChange({ enabled: !settings.enabled })}
         accessibilityRole="switch"
@@ -61,8 +59,8 @@ export function ReminderCard({ settings, onChange, note }: Props) {
           onValueChange={(enabled) => onChange({ enabled })}
           accessibilityLabel="Remind me to log my spending"
           trackColor={{ true: palette.accent, false: palette.track }}
-          thumbColor={palette.onAccent}
-          {...({ activeThumbColor: palette.onAccent } as object)}
+          thumbColor={palette.white}
+          {...({ activeThumbColor: palette.white } as object)}
         />
       </Pressable>
 
@@ -97,7 +95,7 @@ export function ReminderCard({ settings, onChange, note }: Props) {
                   accessibilityLabel={d.name}
                   style={{ flex: 1, minHeight: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? palette.accent : palette.base }}
                 >
-                  <AppText variant="label" style={{ color: on ? palette.onAccent : palette.inkSoft }}>
+                  <AppText variant="label" style={{ color: on ? palette.white : palette.inkSoft }}>
                     {d.letter}
                   </AppText>
                 </Pressable>

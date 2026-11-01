@@ -1,10 +1,9 @@
-import { usePalette } from '@/theme/usePalette';
 import { useEffect, useRef } from 'react';
 import { Animated, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { easeOut, MOTION, useNative, useReducedMotion } from '@/utils/anim';
-import { extrudedShadow } from '@/theme';
+import { extrudedShadow, palette } from '@/theme';
 
 interface Props {
   /** Changes whenever a new line should appear (so the same text can show twice). */
@@ -14,7 +13,6 @@ interface Props {
 
 /** A speech bubble that fades in and rises 6px (200ms). Spoken aloud to screen readers. */
 export function KuwiBubble({ id, line }: Props) {
-  const palette = usePalette();
   const reduced = useReducedMotion();
   const p = useRef(new Animated.Value(0)).current;
 

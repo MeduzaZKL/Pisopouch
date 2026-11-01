@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -23,21 +22,19 @@ import { useTutorialStore } from '@/store/tutorialStore';
 import { useReminderStore } from '@/store/reminderStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useWalletStore } from '@/store/walletStore';
-import { useAppearanceStore } from '@/store/appearanceStore';
-import { extrudedShadow, layout } from '@/theme';
+import { extrudedShadow, layout, palette, cardFill } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
+import { Segmented } from '@/components/stats/Segmented';
+import { useTheme, useThemeStore, type ThemeMode } from '@/store/themeStore';
 import { useToday } from '@/utils/useToday';
 
 const FREQUENCY: Record<string, string> = { daily: 'every day', weekly: 'every week', monthly: 'every month', irregular: 'when it comes' };
 
 export default function SettingsScreen() {
-  const palette = usePalette();
+  useTheme();
   const today = useToday();
-  const darkMode = useAppearanceStore((s) => s.darkMode);
-  const setDarkMode = useAppearanceStore((s) => s.setDarkMode);
   const expenses = useExpenseStore((s) => s.expenses);
-  const zeroSpendDays = useExpenseStore((s) => s.zeroSpendDays);
   const clearExpenses = useExpenseStore((s) => s.clearExpenses);
   const expensesHydrated = useExpensesHydrated();
   const profileHydrated = useProfileHydrated();
@@ -54,6 +51,8 @@ export default function SettingsScreen() {
 
   const name = useProfileStore((s) => s.name);
   const avatar = useProfileStore((s) => s.avatar);
+  const themeMode = useThemeStore((s) => s.mode);
+  const setThemeMode = useThemeStore((s) => s.setMode);
   const hapticsOn = useProfileStore((s) => s.hapticsOn);
   const setProfile = useProfileStore((s) => s.setProfile);
   const setHapticsOn = useProfileStore((s) => s.setHapticsOn);
@@ -63,7 +62,7 @@ export default function SettingsScreen() {
   const [topUpOpen, setTopUpOpen] = useState(false);
   const loadAllowance = useOnboardingStore((s) => s.loadFrom);
 
-  const stats = useMemo(() => computeStats(expenses, today, settings?.schoolDays, zeroSpendDays), [expenses, today, settings, zeroSpendDays]);
+  const stats = useMemo(() => computeStats(expenses, today, settings?.schoolDays), [expenses, today, settings]);
   const streak = Math.round(useCountTo(stats.streak));
   const totalDays = Math.round(useCountTo(stats.totalDays));
   const transactions = Math.round(useCountTo(stats.transactions));
@@ -80,7 +79,6 @@ export default function SettingsScreen() {
     void clearReminders();
     resetPresets();
     resetProfile();
-    setDarkMode(false);
     router.replace('/welcome');
   };
 
@@ -100,7 +98,7 @@ export default function SettingsScreen() {
 
   return (
     <TabTransition route="/settings">
-    <SafeAreaView style={{ flex: 1, backgroundColor: palette.base }} edges={['top', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top', 'bottom']}>
       <ScrollView
         contentContainerStyle={{ paddingHorizontal: layout.screenPadding, paddingTop: 24, paddingBottom: TAB_BAR_CLEARANCE + 60, gap: 24 }}
         showsVerticalScrollIndicator={false}
@@ -169,21 +167,28 @@ export default function SettingsScreen() {
         </Group>
 
         <Group title="Preferences">
-          <SettingsRow
-            icon="moon-outline"
-            label="Soft dark mode"
-            onPress={() => setDarkMode(!darkMode)}
-            trailing={
-              <Switch
-                value={darkMode}
-                onValueChange={setDarkMode}
-                accessibilityLabel="Soft dark mode"
-                trackColor={{ true: palette.accent, false: palette.track }}
-                thumbColor={palette.white}
-                {...({ activeThumbColor: palette.white } as object)}
-              />
-            }
-          />
+          <View style={{ padding: 16, gap: 10, borderBottomWidth: 1, borderBottomColor: palette.line }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <Ionicons name="moon-outline" size={20} color={palette.ink} />
+              <AppText variant="label" style={{ flex: 1 }}>
+                Appearance
+              </AppText>
+            </View>
+            <Segmented
+              options={[
+                { id: 'light', label: 'Light' },
+                { id: 'dark', label: 'Soft dark', accessibilityLabel: 'Soft dark' },
+                { id: 'system', label: 'System', accessibilityLabel: 'Match system' },
+              ]}
+              value={themeMode}
+              onChange={(id) => setThemeMode(id as ThemeMode)}
+            />
+            {themeMode === 'system' && (
+              <AppText variant="caption" tone="muted">
+                Follows your phone, including at sunset.
+              </AppText>
+            )}
+          </View>
           <SettingsRow
             icon="phone-portrait-outline"
             label="Haptic feedback"
@@ -243,11 +248,10 @@ export default function SettingsScreen() {
 }
 
 function Stat({ value, label, icon }: { value: number; label: string; icon?: 'flame' }) {
-  const palette = usePalette();
   return (
     <View style={{ alignItems: 'center', gap: 2, minWidth: 96 }} accessible accessibilityLabel={`${label}: ${value}`}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        {icon && <Ionicons name={icon} size={20} color={palette.amber} />}
+        {icon && <Ionicons name={icon} size={20} color="#D9822B" />}
         <AppText variant="title" numeric>
           {value}
         </AppText>
@@ -260,13 +264,12 @@ function Stat({ value, label, icon }: { value: number; label: string; icon?: 'fl
 }
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  const palette = usePalette();
   return (
     <View style={{ gap: 10 }}>
       <AppText variant="label" tone="muted" style={{ paddingLeft: 6 }} accessibilityRole="header">
         {title}
       </AppText>
-      <View style={{ backgroundColor: palette.card, borderRadius: 22, overflow: 'hidden', boxShadow: extrudedShadow('md') }}>
+      <View style={{ ...cardFill(), borderRadius: 22, overflow: 'hidden', boxShadow: extrudedShadow('md') }}>
         {children}
       </View>
     </View>

@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
@@ -11,7 +10,8 @@ import { NeuSurface } from '@/components/neu/NeuSurface';
 import { AppText } from '@/components/ui/AppText';
 import { getSteps, type StepId } from '@/features/onboarding/steps';
 import { useOnboardingStore } from '@/store/onboardingStore';
-import { layout } from '@/theme';
+import { useTheme } from '@/store/themeStore';
+import { layout, palette } from '@/theme';
 
 interface Props {
   step: StepId;
@@ -40,7 +40,7 @@ export function OnboardingScaffold({
   onSecondary,
   keypad,
 }: Props) {
-  const palette = usePalette();
+  useTheme();
   const frequency = useOnboardingStore((s) => s.frequency);
   const steps = getSteps(frequency);
   const index = Math.max(0, steps.indexOf(step));

@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
@@ -8,7 +7,7 @@ import { NeuButton, NeuKeypad, NeuPressable } from '@/components/neu';
 import { AmountDisplay } from '@/components/onboarding/AmountDisplay';
 import { AppText } from '@/components/ui/AppText';
 import { amountToText, applyKey, textToAmount } from '@/features/onboarding/amountInput';
-import { layout } from '@/theme';
+import { layout, palette } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 
 interface Props {
@@ -25,7 +24,6 @@ interface Props {
 
 /** Bottom sheet with a keypad for changing one number. Mount it fresh each time so it starts from `initial`. */
 export function AmountSheet({ title, caption, initial, allowZero = true, problem, onSave, onClose }: Props) {
-  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [amount, setAmount] = useState(initial);
   const issue = problem?.(amount) ?? null;
@@ -33,7 +31,7 @@ export function AmountSheet({ title, caption, initial, allowZero = true, problem
 
   return (
     <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16, 19, 25, 0.35)' }}>
+      <Pressable accessibilityLabel="Close" onPress={onClose} style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: palette.scrim }}>
         <Pressable
           accessible={false}
           style={{

@@ -23,7 +23,7 @@ export interface StreakSummary {
  * - Days off are neutral: they never break a streak, and logging on one still counts as a logged day.
  * - Today never breaks the streak; it is still open until midnight.
  */
-export function computeStreaks(expenses: Pick<Expense, 'dateKey'>[], today: DateKey, schoolDays: Weekday[] = []): StreakSummary {
+export function computeStreaks(expenses: Expense[], today: DateKey, schoolDays: Weekday[] = []): StreakSummary {
   const logged = new Set<DateKey>(expenses.map((e) => e.dateKey));
   let first: DateKey | null = null;
   for (const k of logged) if (!first || k < first) first = k;
@@ -76,9 +76,9 @@ export function nextMilestone(best: number): (typeof MILESTONES)[number] | null 
 
 /** One kind sentence under the streak. It never mentions failing, and never about how much was spent. */
 export function streakMessage(s: StreakSummary): string {
-  if (s.firstLogged === null) return 'Log an expense or check in with no spending to start.';
+  if (s.firstLogged === null) return 'Log your first expense and your streak starts.';
   if (s.current > 0 && s.todayLogged) return 'You checked in today. Nice work.';
-  if (s.current > 0) return 'Check in today to keep it going.';
+  if (s.current > 0) return 'Log something today to keep it going.';
   if (s.best > 0) return `A fresh start is waiting. Your best so far is ${s.best} ${s.best === 1 ? 'day' : 'days'}.`;
   return 'A new day, a new check-in.';
 }
@@ -101,7 +101,7 @@ export function dayState(key: DateKey, today: DateKey, logged: Set<DateKey>, fir
 }
 
 /** Weeks of a month, Monday first, with null padding. */
-export function monthWeeks(year: number, month: number, today: DateKey, expenses: Pick<Expense, 'dateKey'>[], schoolDays: Weekday[]): (CalendarDay | null)[][] {
+export function monthWeeks(year: number, month: number, today: DateKey, expenses: Expense[], schoolDays: Weekday[]): (CalendarDay | null)[][] {
   const logged = new Set<DateKey>(expenses.map((e) => e.dateKey));
   let first: DateKey | null = null;
   for (const k of logged) if (!first || k < first) first = k;
@@ -120,7 +120,7 @@ export function monthWeeks(year: number, month: number, today: DateKey, expenses
 }
 
 /** Monday to Sunday of the week holding `today`. */
-export function weekDays(today: DateKey, expenses: Pick<Expense, 'dateKey'>[], schoolDays: Weekday[]): (CalendarDay & { letter: string })[] {
+export function weekDays(today: DateKey, expenses: Expense[], schoolDays: Weekday[]): (CalendarDay & { letter: string })[] {
   const logged = new Set<DateKey>(expenses.map((e) => e.dateKey));
   let first: DateKey | null = null;
   for (const k of logged) if (!first || k < first) first = k;

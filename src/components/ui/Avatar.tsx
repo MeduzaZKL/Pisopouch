@@ -1,8 +1,7 @@
-import { usePalette } from '@/theme/usePalette';
 import { Image, View } from 'react-native';
 
 import { Kuwi } from '@/components/ui/Kuwi';
-
+import { palette } from '@/theme';
 import type { Avatar as AvatarValue } from '@/store/profileStore';
 
 interface Props {
@@ -13,7 +12,6 @@ interface Props {
 
 /** Round profile picture: the person's photo, or one of Kuwi's faces on a soft blue disc. */
 export function Avatar({ avatar, size }: Props) {
-  const palette = usePalette();
   const base = { width: size, height: size, borderRadius: size / 2, overflow: 'hidden' as const };
 
   if (avatar.kind === 'photo') {

@@ -1,11 +1,10 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
 import { monthWeeks } from '@/features/streak/streak';
 import type { Expense, Weekday } from '@/types';
-import { extrudedShadow } from '@/theme';
+import { extrudedShadow, palette, cardFill } from '@/theme';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
@@ -13,7 +12,7 @@ interface Props {
   year: number;
   month: number;
   today: string;
-  expenses: Pick<Expense, 'dateKey'>[];
+  expenses: Expense[];
   schoolDays: Weekday[];
   canGoBack: boolean;
   canGoForward: boolean;
@@ -22,12 +21,11 @@ interface Props {
 
 /** Month at a glance. Filled = checked in. Plain = nothing logged, which is fine. Dotted = a day off. */
 export function MonthCalendar({ year, month, today, expenses, schoolDays, canGoBack, canGoForward, onShift }: Props) {
-  const palette = usePalette();
   const weeks = monthWeeks(year, month, today, expenses, schoolDays);
   const loggedCount = weeks.flat().filter((c) => c?.state === 'logged').length;
 
   return (
-    <View style={{ backgroundColor: palette.card, borderRadius: 22, padding: 16, gap: 12, boxShadow: extrudedShadow('md') }}>
+    <View style={{ ...cardFill(), borderRadius: 22, padding: 16, gap: 12, boxShadow: extrudedShadow('md') }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Arrow icon="chevron-back" label="Previous month" disabled={!canGoBack} onPress={() => onShift(-1)} />
         <View style={{ alignItems: 'center' }} accessibilityLiveRegion="polite">
@@ -76,7 +74,7 @@ export function MonthCalendar({ year, month, today, expenses, schoolDays, canGoB
                     }}
                   >
                     {c.state === 'logged' ? (
-                      <Ionicons name="checkmark" size={18} color={palette.onAccent} />
+                      <Ionicons name="checkmark" size={18} color={palette.white} />
                     ) : (
                       <AppText variant="caption" tone="muted" numeric>
                         {c.day}
@@ -100,7 +98,6 @@ export function MonthCalendar({ year, month, today, expenses, schoolDays, canGoB
 }
 
 function Arrow({ icon, label, disabled, onPress }: { icon: 'chevron-back' | 'chevron-forward'; label: string; disabled: boolean; onPress: () => void }) {
-  const palette = usePalette();
   return (
     <Pressable
       onPress={onPress}
@@ -116,7 +113,6 @@ function Arrow({ icon, label, disabled, onPress }: { icon: 'chevron-back' | 'che
 }
 
 function Key({ label, fill, dashed }: { label: string; fill?: string; dashed?: boolean }) {
-  const palette = usePalette();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
       <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: fill ?? 'transparent', borderWidth: dashed ? 1.5 : 0, borderStyle: 'dashed', borderColor: palette.track }} />

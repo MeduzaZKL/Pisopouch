@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -16,9 +15,10 @@ import { categoryInfo } from '@/features/expenses/categories';
 import { buildStats, percentChange, RANGES } from '@/features/stats/aggregate';
 import { useExpenseStore, useExpensesHydrated } from '@/store/expenseStore';
 import { useWalletHydrated, useWalletStore } from '@/store/walletStore';
-import { extrudedShadow, layout } from '@/theme';
+import { extrudedShadow, layout, palette, cardFill } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 import { parseDateKey } from '@/utils/dates';
+import { useTheme } from '@/store/themeStore';
 import { useToday } from '@/utils/useToday';
 
 const CHART_HEIGHT = 140;
@@ -30,7 +30,7 @@ const short = (key: string): string => {
 };
 
 export default function StatsScreen() {
-  const palette = usePalette();
+  useTheme();
   const today = useToday();
   const expensesHydrated = useExpensesHydrated();
   const walletHydrated = useWalletHydrated();
@@ -58,9 +58,9 @@ export default function StatsScreen() {
 
   return (
     <TabTransition route="/stats">
-    <SafeAreaView style={{ flex: 1, backgroundColor: palette.base }} edges={['top', 'bottom']}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top', 'bottom']}>
       <ScrollView
-        contentContainerStyle={{ width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: layout.screenPadding, paddingTop: 24, paddingBottom: TAB_BAR_CLEARANCE + 60, gap: 20 }}
+        contentContainerStyle={{ paddingHorizontal: layout.screenPadding, paddingTop: 24, paddingBottom: TAB_BAR_CLEARANCE + 60, gap: 20 }}
         showsVerticalScrollIndicator={false}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -70,9 +70,6 @@ export default function StatsScreen() {
           <Kuwi mood="stats" size={64} />
         </View>
 
-        <Pressable onPress={() => router.push('/history')} accessibilityRole="button" style={{ minHeight: 48, justifyContent: 'center', padding: 12, backgroundColor: palette.card, borderRadius: 16 }}>
-          <AppText variant="label">View and edit expense history →</AppText>
-        </Pressable>
         <Segmented
           options={RANGES.map((r) => ({ id: r.id, label: r.label, accessibilityLabel: `Last ${r.long}` }))}
           value={rangeId}
@@ -84,11 +81,11 @@ export default function StatsScreen() {
 
         {/* Total, like the Insights reference: one big number and how it moved */}
         <TourTarget id="stats-total">
-        <EnterView style={{ backgroundColor: palette.card, borderRadius: 22, padding: 18, gap: 4, boxShadow: extrudedShadow('md') }}>
+        <EnterView style={{ ...cardFill(), borderRadius: 22, padding: 18, gap: 4, boxShadow: extrudedShadow('md') }}>
           <AppText variant="caption" tone="muted">
             Total spending · {short(stats.start)} to {short(stats.end)}
           </AppText>
-          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1} style={{ width: '100%' }}>
+          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1}>
             {formatPeso(stats.spent)}
           </AppText>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 4 }}>
@@ -110,7 +107,7 @@ export default function StatsScreen() {
                 <AppText variant="caption" tone="muted">
                   {bucket.long}
                 </AppText>
-                <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1} style={{ width: '100%', fontSize: 36, lineHeight: 42 }}>
+                <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1} style={{ fontSize: 36, lineHeight: 42 }}>
                   {formatPeso(bucket.total)}
                 </AppText>
               </View>
@@ -138,7 +135,7 @@ export default function StatsScreen() {
                       style={{ flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}
                     >
                       <View style={{ width: '100%', maxWidth: 40, height: CHART_HEIGHT, borderRadius: 10, backgroundColor: palette.base, justifyContent: 'flex-end', overflow: 'hidden' }}>
-                        <View style={{ height: h, borderRadius: 10, backgroundColor: on ? palette.accent : '#9CCBE8' }} />
+                        <View style={{ height: h, borderRadius: 10, backgroundColor: on ? palette.accent : palette.barIdle }} />
                       </View>
                       <AppText variant="caption" tone={on ? 'text' : 'muted'} numberOfLines={1} style={{ fontSize: 11, lineHeight: 18, marginTop: 4, fontWeight: on ? '700' : '500' }}>
                         {b.label}
@@ -166,13 +163,13 @@ export default function StatsScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${short(d.dateKey)}, ${formatPeso(d.total)}`}
                   accessibilityState={{ selected: d.dateKey === pickedDay }}
-                  style={{ flex: 1, minWidth: 0, alignItems: 'center', gap: 8, opacity: pickedDay && pickedDay !== d.dateKey ? 0.55 : 1 }}
+                  style={{ flex: 1, alignItems: 'center', gap: 8, opacity: pickedDay && pickedDay !== d.dateKey ? 0.55 : 1 }}
                 >
                   <View style={{ width: '100%', maxWidth: 28, height: WEEK_HEIGHT, borderRadius: 14, backgroundColor: palette.base, justifyContent: 'flex-end', overflow: 'hidden', opacity: d.future ? 0.5 : 1 }}>
                     <View style={{ height: h, borderRadius: 14, backgroundColor: palette.amber }} />
                   </View>
                   <View style={{ minWidth: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: d.isToday ? palette.ink : 'transparent' }}>
-                    <AppText variant="caption" style={{ color: d.isToday ? palette.base : palette.inkSoft, fontWeight: d.isToday ? '700' : '500' }}>
+                    <AppText variant="caption" style={{ color: d.isToday ? palette.onInk : palette.inkSoft, fontWeight: d.isToday ? '700' : '500' }}>
                       {d.letter}
                     </AppText>
                   </View>
@@ -269,7 +266,7 @@ export default function StatsScreen() {
                 <AppText variant="label" style={{ flex: 1 }}>
                   {stats.balance >= 0 ? 'Left from what you received' : 'Spent more than you recorded'}
                 </AppText>
-                <AppText variant="heading" numeric numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: '45%', flexShrink: 1, color: stats.balance >= 0 ? palette.teal : palette.red }}>
+                <AppText variant="heading" numeric style={{ color: stats.balance >= 0 ? palette.teal : palette.red }}>
                   {formatPeso(Math.abs(stats.balance))}
                 </AppText>
               </View>
@@ -301,9 +298,8 @@ export default function StatsScreen() {
 }
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
-  const palette = usePalette();
   return (
-    <EnterView style={{ backgroundColor: palette.card, borderRadius: 22, padding: 18, gap: 14, boxShadow: extrudedShadow('md') }}>
+    <EnterView style={{ ...cardFill(), borderRadius: 22, padding: 18, gap: 14, boxShadow: extrudedShadow('md') }}>
       <AppText variant="heading" accessibilityRole="header">
         {title}
       </AppText>
@@ -313,11 +309,10 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 }
 
 function Empty({ icon, title, body }: { icon: React.ComponentProps<typeof Ionicons>['name']; title: string; body: string }) {
-  const palette = usePalette();
   return (
     <View style={{ alignItems: 'center', gap: 6, paddingVertical: 8 }}>
       <Ionicons name={icon} size={28} color={palette.inkSoft} />
-      <AppText variant="label" style={{ textAlign: 'center' }}>{title}</AppText>
+      <AppText variant="label">{title}</AppText>
       <AppText variant="caption" tone="muted" style={{ textAlign: 'center' }}>
         {body}
       </AppText>
@@ -326,13 +321,12 @@ function Empty({ icon, title, body }: { icon: React.ComponentProps<typeof Ionico
 }
 
 function Bar({ label, value, max, color }: { label: string; value: number; max: number; color: string }) {
-  const palette = usePalette();
-  const pct = max > 0 ? Math.min(100, Math.max(value > 0 ? 2 : 0, Math.round((value / max) * 100))) : 0;
+  const pct = max > 0 ? Math.max(value > 0 ? 2 : 0, Math.round((value / max) * 100)) : 0;
   return (
     <View style={{ gap: 6 }} accessible accessibilityLabel={`${label}, ${formatPeso(value)}`}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <AppText variant="label" style={{ flex: 1 }}>{label}</AppText>
-        <AppText variant="label" numeric numberOfLines={1} adjustsFontSizeToFit style={{ maxWidth: '60%', flexShrink: 1 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        <AppText variant="label">{label}</AppText>
+        <AppText variant="label" numeric>
           {formatPeso(value)}
         </AppText>
       </View>
@@ -345,7 +339,6 @@ function Bar({ label, value, max, color }: { label: string; value: number; max: 
 
 /** Change vs the previous range. Arrow and words carry the meaning, color only reinforces it. Spending up is red, like the reference. */
 function Delta({ pct, small }: { pct: number | null; small?: boolean }) {
-  const palette = usePalette();
   if (pct === null) {
     return small ? null : (
       <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: palette.base }}>
@@ -372,9 +365,8 @@ function Delta({ pct, small }: { pct: number | null; small?: boolean }) {
 }
 
 function Tile({ label, value, sub, icon, accent }: { label: string; value: string; sub: string; icon: React.ComponentProps<typeof Ionicons>['name']; accent?: boolean }) {
-  const palette = usePalette();
-  const fg = accent ? palette.onAccent : palette.ink;
-  const soft = accent ? palette.onAccent : palette.inkSoft;
+  const fg = accent ? palette.white : palette.ink;
+  const soft = accent ? 'rgba(255,255,255,0.85)' : palette.inkSoft;
   return (
     <View
       accessible

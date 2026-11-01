@@ -6,7 +6,7 @@ import {
   type DailyBudget,
   type SafeToSpend,
 } from '@/features/budget';
-import type { AllowanceEntry, AllowanceSettings, DateKey, Expense } from '@/types';
+import type { AllowanceSettings, DateKey, Expense } from '@/types';
 import { formatPeso } from '@/utils/currency';
 
 export interface DashboardBudget {
@@ -27,11 +27,7 @@ export function getDashboardBudget(
   settings: AllowanceSettings,
   expenses: Expense[],
   today: DateKey,
-  entries: AllowanceEntry[] = [],
 ): DashboardBudget {
-  const period = calcDailyBudget({ settings, today, spentBeforeToday: 0 });
-  const extra = entries.filter((e) => e.budgetEffect === 'extra' && !settings.absorbedIncomeIds?.includes(e.id) && e.dateKey >= (period.periodStart ?? today) && e.dateKey <= today && e.dateKey <= (period.periodEnd ?? today)).reduce((sum, e) => sum + e.amount, 0);
-  settings = { ...settings, amount: settings.amount + extra };
   const periodStart = calcDailyBudget({ settings, today, spentBeforeToday: 0 }).periodStart ?? today;
   const spentBeforeToday =
     total(expenses.filter((e) => e.dateKey >= periodStart && e.dateKey < today)) +

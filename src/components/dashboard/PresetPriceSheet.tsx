@@ -1,4 +1,3 @@
-import { usePalette } from '@/theme/usePalette';
 import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Modal, Pressable, View } from 'react-native';
@@ -10,7 +9,7 @@ import { AppText } from '@/components/ui/AppText';
 import type { Preset } from '@/features/expenses/presets';
 import { DEFAULT_PRESETS } from '@/features/expenses/presets';
 import { amountToText, applyKey, textToAmount } from '@/features/onboarding/amountInput';
-import { layout } from '@/theme';
+import { layout, palette } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 
 interface Props {
@@ -26,7 +25,6 @@ interface Props {
 
 /** Bottom sheet to change one tile's price. Mount it with `key={preset.id}` so it starts from that price. */
 export function PresetPriceSheet({ preset, defaultAmount: fallback, caption = 'price when you tap this tile', onSave, onReset, onClose }: Props) {
-  const palette = usePalette();
   const insets = useSafeAreaInsets();
   const [amount, setAmount] = useState(preset.amount);
   const defaultAmount = fallback ?? DEFAULT_PRESETS.find((p) => p.id === preset.id)?.amount ?? preset.amount;
@@ -37,7 +35,7 @@ export function PresetPriceSheet({ preset, defaultAmount: fallback, caption = 'p
       <Pressable
         accessibilityLabel="Close"
         onPress={onClose}
-        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(16, 19, 25, 0.35)' }}
+        style={{ flex: 1, justifyContent: 'flex-end', backgroundColor: palette.scrim }}
       >
         <Pressable
           accessible={false}
