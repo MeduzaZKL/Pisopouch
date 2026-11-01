@@ -33,7 +33,9 @@ export default function SettingsScreen() {
   const today = useToday();
   const expenses = useExpenseStore((s) => s.expenses);
   const clearExpenses = useExpenseStore((s) => s.clearExpenses);
-  const hydrated = useExpensesHydrated() && useProfileHydrated();
+  const expensesHydrated = useExpensesHydrated();
+  const profileHydrated = useProfileHydrated();
+  const hydrated = expensesHydrated && profileHydrated;
   const settings = useSettingsStore((s) => s.settings);
   const savingsGoal = useSettingsStore((s) => s.savingsGoal);
   const clearSettings = useSettingsStore((s) => s.clearSettings);

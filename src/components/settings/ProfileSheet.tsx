@@ -154,6 +154,7 @@ export function ProfileSheet({ name: initialName, avatar: initialAvatar, onSave,
                       backgroundColor: palette.base,
                       color: palette.ink,
                       fontSize: 16,
+                      fontFamily: 'Nunito_600SemiBold',
                       outlineStyle: 'none',
                     } as object
                   }

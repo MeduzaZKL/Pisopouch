@@ -30,7 +30,9 @@ const short = (key: string): string => {
 
 export default function StatsScreen() {
   const today = useToday();
-  const hydrated = useExpensesHydrated() && useWalletHydrated();
+  const expensesHydrated = useExpensesHydrated();
+  const walletHydrated = useWalletHydrated();
+  const hydrated = expensesHydrated && walletHydrated;
   const expenses = useExpenseStore((s) => s.expenses);
   const entries = useWalletStore((s) => s.entries);
   const [rangeId, setRangeId] = useState('4w');
@@ -39,13 +41,15 @@ export default function StatsScreen() {
   const range = RANGES.find((r) => r.id === rangeId) ?? RANGES[0];
   const stats = useMemo(() => buildStats(expenses, entries, range, today), [expenses, entries, range, today]);
 
+  const transactions = useMemo(() => expenses.filter((e) => e.dateKey >= stats.start && e.dateKey <= stats.end).length, [expenses, stats.start, stats.end]);
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+
   if (!hydrated) return null;
 
   const selected = Math.min(picked ?? stats.buckets.length - 1, stats.buckets.length - 1);
   const bucket = stats.buckets[selected];
   const max = Math.max(1, ...stats.buckets.map((b) => b.total));
   const average = stats.buckets.length > 0 ? Math.round(stats.spent / stats.buckets.length) : 0;
-  const transactions = useMemo(() => expenses.filter((e) => e.dateKey >= stats.start && e.dateKey <= stats.end).length, [expenses, stats.start, stats.end]);
   const weekMax = Math.max(1, ...stats.week.map((d) => d.total));
   const weekTotal = stats.week.reduce((t, d) => t + d.total, 0);
   const unit = range.granularity === 'week' ? 'week' : 'month';
@@ -147,11 +151,18 @@ export default function StatsScreen() {
 
         {/* This week by day */}
         <Card title="This week">
-          <View style={{ flexDirection: 'row', gap: 6 }} accessibilityRole="summary" accessibilityLabel={`This week by day. ${stats.week.map((d) => `${d.dateKey}: ${formatPeso(d.total)}`).join('. ')}`}>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
             {stats.week.map((d) => {
               const h = d.total > 0 ? Math.max(6, Math.round((d.total / weekMax) * WEEK_HEIGHT)) : 0;
               return (
-                <View key={d.dateKey} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+                <Pressable
+                  key={d.dateKey}
+                  onPress={() => setPickedDay(d.dateKey === pickedDay ? null : d.dateKey)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${short(d.dateKey)}, ${formatPeso(d.total)}`}
+                  accessibilityState={{ selected: d.dateKey === pickedDay }}
+                  style={{ flex: 1, alignItems: 'center', gap: 8, opacity: pickedDay && pickedDay !== d.dateKey ? 0.55 : 1 }}
+                >
                   <View style={{ width: '100%', maxWidth: 28, height: WEEK_HEIGHT, borderRadius: 14, backgroundColor: palette.base, justifyContent: 'flex-end', overflow: 'hidden', opacity: d.future ? 0.5 : 1 }}>
                     <View style={{ height: h, borderRadius: 14, backgroundColor: palette.amber }} />
                   </View>
@@ -160,12 +171,16 @@ export default function StatsScreen() {
                       {d.letter}
                     </AppText>
                   </View>
-                </View>
+                </Pressable>
               );
             })}
           </View>
-          <AppText variant="caption" tone="muted">
-            {weekTotal > 0 ? `${formatPeso(weekTotal)} so far this week.` : 'Nothing logged this week yet.'}
+          <AppText variant="caption" tone="muted" accessibilityLiveRegion="polite">
+            {pickedDay
+              ? `${short(pickedDay)}: ${formatPeso(stats.week.find((d) => d.dateKey === pickedDay)?.total ?? 0)} spent.`
+              : weekTotal > 0
+                ? `${formatPeso(weekTotal)} so far this week. Tap a day for details.`
+                : 'Nothing logged this week yet.'}
           </AppText>
         </Card>
 

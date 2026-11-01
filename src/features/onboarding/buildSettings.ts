@@ -26,6 +26,10 @@ export function buildSettings(draft: OnboardingDraft, today: DateKey): Allowance
     case 'monthly':
       return { ...base, payDay: draft.payDay, ...spentSoFar(draft, today) };
     case 'irregular':
-      return { ...base, receivedOn: today, coverDays: draft.coverDays };
+      return {
+        ...base,
+        receivedOn: draft.originalFrequency === 'irregular' && draft.receivedOn ? draft.receivedOn : today,
+        coverDays: draft.coverDays,
+      };
   }
 }

@@ -107,6 +107,7 @@ export function CustomAmountSheet({ visible, onClose, onLog }: Props) {
                 backgroundColor: palette.base,
                 color: palette.ink,
                 fontSize: 16,
+                fontFamily: 'Nunito_600SemiBold',
                 outlineStyle: 'none',
               } as object}
             />

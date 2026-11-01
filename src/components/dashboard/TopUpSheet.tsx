@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { NeuButton, NeuChip, NeuKeypad, NeuPressable, NeuSurface } from '@/components/neu';
 import { AmountDisplay } from '@/components/onboarding/AmountDisplay';
 import { AppText } from '@/components/ui/AppText';
-import { buildTopUp } from '@/features/budget';
+import { buildTopUp, countSchoolDays } from '@/features/budget';
 import { amountToText, applyKey, textToAmount } from '@/features/onboarding/amountInput';
 import { useExpenseStore } from '@/store/expenseStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -14,6 +14,7 @@ import { useWalletStore } from '@/store/walletStore';
 import { getDashboardBudget } from '@/features/expenses/dashboard';
 import { layout, palette } from '@/theme';
 import { formatPeso } from '@/utils/currency';
+import { addDays } from '@/utils/dates';
 import { useToday } from '@/utils/useToday';
 
 const MIN_DAYS = 1;
@@ -42,7 +43,8 @@ export function TopUpSheet({ onClose }: Props) {
   const leftover = current.budget.status === 'active' ? current.budget.poolRemaining : 0;
   const carryOver = carry ? leftover : 0;
   const total = amount + carryOver;
-  const perDay = Math.floor(Math.max(0, total - settings.fixedCosts) / days);
+  const schoolDaysInPeriod = countSchoolDays(today, addDays(today, days - 1), settings.schoolDays);
+  const perSchoolDay = schoolDaysInPeriod > 0 ? Math.floor(Math.max(0, total - settings.fixedCosts) / schoolDaysInPeriod) : 0;
 
   const save = () => {
     if (amount <= 0) return;
@@ -131,7 +133,11 @@ export function TopUpSheet({ onClose }: Props) {
           <NeuKeypad keyHeight={44} onKey={(key) => setAmount(textToAmount(applyKey(amountToText(amount), key, 6)))} />
 
           <AppText variant="caption" tone="muted" style={{ textAlign: 'center' }}>
-            {amount > 0 ? `About ${formatPeso(perDay)} a day, starting today.` : 'Enter the money you just got.'}
+            {amount <= 0
+              ? 'Enter the money you just got.'
+              : schoolDaysInPeriod > 0
+                ? `About ${formatPeso(perSchoolDay)} per school day, starting today.`
+                : 'No school days fall within this period.'}
           </AppText>
           <NeuButton label={amount > 0 ? `Add ${formatPeso(amount)}` : 'Enter an amount'} disabled={amount <= 0} onPress={save} />
         </Pressable>

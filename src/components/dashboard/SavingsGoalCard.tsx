@@ -48,7 +48,7 @@ export function SavingsGoalCard() {
       {savingsGoal === null ? (
         <View style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <Kuwi mood="happy" size={64} />
+            <Kuwi mood="saving" size={64} />
             <AppText variant="body" tone="muted" style={{ flex: 1 }}>
               A goal gives every piso a purpose. Start with something small.
             </AppText>

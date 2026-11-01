@@ -12,6 +12,10 @@ export interface OnboardingDraft {
   payWeekday: Weekday;
   payDay: number;
   coverDays: number;
+  /** Original irregular-period start, retained while editing the same allowance. */
+  receivedOn?: DateKey | null;
+  /** Original frequency; cleared if the user switches to another frequency. */
+  originalFrequency?: AllowanceFrequency | null;
   /** Weekly and monthly: pesos of this period's allowance already spent before setup. */
   alreadySpent: number;
 }
@@ -40,6 +44,8 @@ const INITIAL: OnboardingDraft = {
   payWeekday: 1,
   payDay: 15,
   coverDays: 7,
+  receivedOn: null,
+  originalFrequency: null,
   alreadySpent: 0,
 };
 
@@ -50,12 +56,14 @@ export const useOnboardingStore = create<OnboardingDraft & OnboardingActions>()(
     set({
       mode: 'edit',
       frequency: settings.frequency,
+      originalFrequency: settings.frequency,
       amount: settings.amount,
       schoolDays: settings.schoolDays.length > 0 ? settings.schoolDays : INITIAL.schoolDays,
       fixedCosts: settings.fixedCosts,
       payWeekday: settings.payWeekday ?? INITIAL.payWeekday,
       payDay: settings.payDay ?? INITIAL.payDay,
       coverDays: settings.coverDays ?? INITIAL.coverDays,
+      receivedOn: settings.receivedOn ?? null,
       alreadySpent: effectiveStartingSpent(settings, today),
     }),
   setAlreadySpent: (alreadySpent) => set({ alreadySpent }),

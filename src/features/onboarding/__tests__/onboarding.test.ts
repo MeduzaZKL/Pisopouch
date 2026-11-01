@@ -115,4 +115,14 @@ describe('buildSettings', () => {
   it('daily keeps the chosen allowance days', () => {
     expect(buildSettings({ ...draft, frequency: 'daily' }, '2026-10-28')?.schoolDays).toEqual(draft.schoolDays);
   });
+
+  it('irregular keeps its original start date while editing the same allowance', () => {
+    const edited = { ...draft, frequency: 'irregular' as const, originalFrequency: 'irregular' as const, receivedOn: '2026-10-20' };
+    expect(buildSettings(edited, '2026-10-28')?.receivedOn).toBe('2026-10-20');
+  });
+
+  it('irregular starts today when switched from another frequency or newly set up', () => {
+    const switched = { ...draft, frequency: 'irregular' as const, originalFrequency: 'weekly' as const, receivedOn: '2026-10-20' };
+    expect(buildSettings(switched, '2026-10-28')?.receivedOn).toBe('2026-10-28');
+  });
 });

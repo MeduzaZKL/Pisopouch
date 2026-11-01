@@ -43,10 +43,12 @@ interface Props {
   hopKey?: number | string;
   /** Just the picture: no hop on tap, not a button. Use it inside other buttons. */
   still?: boolean;
+  /** Extra action when tapped (Kuwi still hops). */
+  onPress?: () => void;
 }
 
 /** The app mascot, a Cebu hawk-owl. Tap it, or change `hopKey`, and it hops. */
-export function Kuwi({ mood = 'happy', size = 96, hopKey, still = false }: Props) {
+export function Kuwi({ mood = 'happy', size = 96, hopKey, still = false, onPress }: Props) {
   const y = useRef(new Animated.Value(0)).current;
   const squash = useRef(new Animated.Value(1)).current;
 
@@ -86,7 +88,15 @@ export function Kuwi({ mood = 'happy', size = 96, hopKey, still = false }: Props
   }
 
   return (
-    <Pressable onPress={hop} accessibilityRole="image" accessibilityLabel={LABELS[mood]}>
+    <Pressable
+      onPress={() => {
+        hop();
+        onPress?.();
+      }}
+      accessibilityRole={onPress ? 'button' : 'image'}
+      accessibilityLabel={onPress ? `${LABELS[mood]}. Tap to hear from Kuwi` : LABELS[mood]}
+      hitSlop={8}
+    >
       <Animated.View style={{ transform: [{ translateY: y }, { scaleY: squash }], transformOrigin: 'bottom' as never }}>
         <Image
           source={SOURCES[mood]}

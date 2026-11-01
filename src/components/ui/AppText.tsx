@@ -1,6 +1,7 @@
-import { Text, type TextProps } from 'react-native';
+import { StyleSheet, Text, type TextProps } from 'react-native';
 
 import { colors, tabularNums, typography } from '@/theme';
+import { fontFamilyFor } from '@/theme/typography';
 
 type Variant = keyof typeof typography;
 type Tone = 'text' | 'muted' | 'accent' | 'onAccent';
@@ -20,5 +21,8 @@ interface Props extends TextProps {
 }
 
 export function AppText({ variant = 'body', tone = 'text', numeric = false, style, ...rest }: Props) {
-  return <Text {...rest} style={[typography[variant], { color: TONES[tone] }, numeric && tabularNums, style]} />;
+  const flat = StyleSheet.flatten([typography[variant], style]) as { fontWeight?: string; fontFamily?: string };
+  // Custom fonts ship one file per weight, so pick the family from the weight and drop fontWeight.
+  const font = flat.fontFamily ? undefined : { fontFamily: fontFamilyFor(flat.fontWeight), fontWeight: undefined };
+  return <Text {...rest} style={[typography[variant], { color: TONES[tone] }, numeric && tabularNums, style, font]} />;
 }

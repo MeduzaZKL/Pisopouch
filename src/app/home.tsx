@@ -1,8 +1,13 @@
 import { Redirect, router } from 'expo-router';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Confetti } from '@/components/tour/Confetti';
+import { KuwiBubble } from '@/components/ui/KuwiBubble';
+import { WhatIfCard } from '@/components/dashboard/WhatIfCard';
+import { kuwiReaction, type KuwiEvent, type KuwiReaction } from '@/features/kuwi/lines';
+import { computeStreaks, MILESTONES } from '@/features/streak/streak';
 import { ActivityFeed } from '@/components/dashboard/ActivityFeed';
 import { PRESET_CATEGORY } from '@/features/expenses/categories';
 import type { ExpenseCategory } from '@/types';
@@ -66,6 +71,29 @@ export default function HomeScreen() {
     [settings, expenses, today],
   );
 
+  // Kuwi's reactions: a mood and a short line that fade away on their own.
+  const [reaction, setReaction] = useState<(KuwiReaction & { id: number }) | null>(null);
+  const [party, setParty] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const reactionId = useRef(0);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const later = useCallback((fn: () => void, ms: number) => {
+    timers.current.push(setTimeout(fn, ms));
+  }, []);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+  const say = useCallback(
+    (event: KuwiEvent) => {
+      const id = ++reactionId.current;
+      setReaction({ ...kuwiReaction(event, id), id });
+      later(() => setReaction((r) => (r?.id === id ? null : r)), 3500);
+      if (event.kind === 'milestone') {
+        setParty(true);
+        later(() => setParty(false), 4200);
+      }
+    },
+    [later],
+  );
+
   // First visit after setup: start Kuwi's tour.
   useEffect(() => {
     if (!tutorialReady || !settings || tourDone || tourStep !== null) return;
@@ -91,11 +119,22 @@ export default function HomeScreen() {
   const log = (label: string, amount: number, presetId?: string, category?: ExpenseCategory) => {
     const expense = addExpense({ label, amount, presetId, category: category ?? (presetId ? PRESET_CATEGORY[presetId] : undefined) });
     setToast({ id: expense.id, label, amount });
+
+    const days = settings.schoolDays;
+    const before = computeStreaks(expenses, today, days).current;
+    const after = computeStreaks([...expenses, expense], today, days).current;
+    if (after > before && MILESTONES.some((m) => m.days === after)) {
+      say({ kind: 'milestone', days: after });
+    } else {
+      const tone = getHeroModel(getDashboardBudget(settings, [...expenses, expense], today)).tone;
+      say({ kind: 'logged', tone, firstToday: todaysExpenses.length === 0 });
+    }
   };
 
   const undo = () => {
     if (toast) removeExpense(toast.id);
     setToast(null);
+    setReaction(null);
   };
 
   const remove = (id: string) => {
@@ -115,8 +154,22 @@ export default function HomeScreen() {
           gap: 28,
         }}
         showsVerticalScrollIndicator={false}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            tintColor={palette.accent}
+            colors={[palette.accent]}
+            onRefresh={() => {
+              setRefreshing(true);
+              later(() => {
+                setRefreshing(false);
+                say({ kind: 'refresh' });
+              }, 600);
+            }}
+          />
+        }
       >
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 2 }}>
           <View style={{ gap: 2 }}>
             <Wordmark size={34} />
             <AppText variant="body" tone="muted">
@@ -124,7 +177,21 @@ export default function HomeScreen() {
               {dateLabel}
             </AppText>
           </View>
-          <Kuwi mood={moodForTone(hero.tone)} size={64} hopKey={todaysExpenses.length} />
+          <View>
+            <Kuwi
+              mood={reaction?.mood ?? moodForTone(hero.tone)}
+              size={64}
+              hopKey={todaysExpenses.length}
+              onPress={() =>
+                say({ kind: 'tap', tone: hero.tone, streak: computeStreaks(expenses, today, settings.schoolDays).current, loggedToday: todaysExpenses.length > 0 })
+              }
+            />
+            {reaction && (
+              <View pointerEvents="none" style={{ position: 'absolute', top: 72, right: 0, width: 230, zIndex: 5, alignItems: 'flex-end' }}>
+                <KuwiBubble id={reaction.id} line={reaction.line} />
+              </View>
+            )}
+          </View>
         </View>
 
         <TourTarget id="hero">
@@ -170,6 +237,10 @@ export default function HomeScreen() {
           />
         </TourTarget>
 
+        {hero.limit > 0 && (hero.tone === 'ok' || hero.tone === 'low' || hero.tone === 'critical' || hero.tone === 'over') && (
+          <WhatIfCard limit={hero.limit} spentToday={hero.spentToday} onLog={(amount) => log('Other', amount)} />
+        )}
+
         <View style={{ gap: 14 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
             <AppText variant="heading" accessibilityRole="header">
@@ -197,6 +268,7 @@ export default function HomeScreen() {
         </View>
       </ScrollView>
 
+      {party && <Confetti count={60} />}
       <UndoToast toast={toast} onUndo={undo} onDismiss={() => setToast(null)} />
 
       {priceTarget && (

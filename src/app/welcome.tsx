@@ -97,7 +97,7 @@ export default function Welcome() {
                   returnKeyType="done"
                   onSubmitEditing={() => done(true)}
                   accessibilityLabel="Your name. Optional"
-                  style={{ minHeight: 56, paddingHorizontal: 18, borderRadius: 18, backgroundColor: palette.card, color: palette.ink, fontSize: 18, textAlign: 'center', outlineStyle: 'none' } as object}
+                  style={{ minHeight: 56, paddingHorizontal: 18, borderRadius: 18, backgroundColor: palette.card, color: palette.ink, fontSize: 18, fontFamily: 'Nunito_700Bold', textAlign: 'center', outlineStyle: 'none' } as object}
                 />
                 <AppText variant="caption" tone="muted" style={{ textAlign: 'center' }}>
                   Only used to say hello. You can change it later in Settings.

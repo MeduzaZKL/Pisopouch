@@ -1,6 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
+import { LogChip } from '@/components/dashboard/LogChip';
 import { NeuPressable, useGridCell } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import { PulseRing } from '@/components/ui/PulseRing';
@@ -27,6 +29,17 @@ interface Props {
 /** Quick presets. One tap logs the expense; the tile sinks in and gives a light haptic tap while pressed. */
 export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }: Props) {
   const cell = useGridCell(3, GAP, 130);
+  const [flash, setFlash] = useState<{ id: string; n: number } | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (timer.current) clearTimeout(timer.current);
+  }, []);
+  const logWithChip = (preset: Preset) => {
+    onLog(preset);
+    setFlash((f) => ({ id: preset.id, n: (f?.n ?? 0) + 1 }));
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setFlash(null), 600);
+  };
   const tile = { width: cell, height: cell, alignItems: 'center', justifyContent: 'center', gap: 4 } as const;
 
   return (
@@ -34,7 +47,7 @@ export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }
       {presets.map((preset) => (
         <NeuPressable
           key={preset.id}
-          onPress={() => (editing ? onEdit(preset) : onLog(preset))}
+          onPress={() => (editing ? onEdit(preset) : logWithChip(preset))}
           onLongPress={() => onEdit(preset)}
           haptic={!editing}
           radius={radius.lg}
@@ -45,6 +58,7 @@ export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }
           style={tile}
         >
           {pulseId === preset.id && <PulseRing radius={radius.lg} />}
+          {flash?.id === preset.id && <LogChip key={flash.n} amount={preset.amount} />}
           {editing && (
             <View
               style={{

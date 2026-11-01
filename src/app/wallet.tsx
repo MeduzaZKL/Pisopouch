@@ -12,7 +12,10 @@ import { EnterView } from '@/components/ui/EnterView';
 import { TAB_BAR_CLEARANCE } from '@/components/ui/FloatingTabBar';
 import { TabTransition } from '@/components/ui/TabTransition';
 import { SwipeToDeleteRow } from '@/components/ui/SwipeToDeleteRow';
+import { AmountSheet } from '@/components/wallet/AmountSheet';
 import { ReceiveSheet } from '@/components/wallet/ReceiveSheet';
+import { effectiveStartingSpent } from '@/features/budget';
+import { PERIOD_LABEL } from '@/features/onboarding/copy';
 import { sumReceived } from '@/features/stats/aggregate';
 import { getWalletSummary } from '@/features/wallet/summary';
 import { useExpenseStore } from '@/store/expenseStore';
@@ -52,6 +55,8 @@ export default function WalletScreen() {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<AllowanceEntry | null>(null);
   const [topUpOpen, setTopUpOpen] = useState(false);
+  const [adjust, setAdjust] = useState<'fixed' | 'spent' | null>(null);
+  const saveSettings = useSettingsStore((s) => s.saveSettings);
 
   const summary = useMemo(() => getWalletSummary(settings, expenses, today), [settings, expenses, today]);
 
@@ -65,6 +70,9 @@ export default function WalletScreen() {
 
   if (!hydrated) return null;
 
+  const fixedProblem = (amount: number): string | null =>
+    settings && amount >= settings.amount ? 'That is your whole allowance. Lower it so some money is left to spend.' : null;
+
   return (
     <TabTransition route="/wallet">
     <SafeAreaView style={{ flex: 1, backgroundColor: palette.base }} edges={['top', 'bottom']}>
@@ -76,7 +84,7 @@ export default function WalletScreen() {
           <AppText variant="title" accessibilityRole="header">
             Wallet
           </AppText>
-          <Kuwi mood="wallet" size={64} />
+          <Kuwi mood={summary.state === 'active' && summary.remaining === 0 ? 'broke' : summary.state === 'expired' ? 'broke' : 'wallet'} size={64} />
         </View>
 
         <TourTarget id="wallet-hero">
@@ -138,6 +146,26 @@ export default function WalletScreen() {
           </AppText>
         </EnterView>
         </TourTarget>
+
+        {settings && (
+          <View style={{ backgroundColor: palette.card, borderRadius: 22, padding: 16, gap: 4, boxShadow: extrudedShadow('md') }}>
+            <AppText variant="heading" accessibilityRole="header">
+              Budget details
+            </AppText>
+            <DetailRow
+              label={`Fixed costs per ${PERIOD_LABEL[settings.frequency]}`}
+              value={formatPeso(settings.fixedCosts)}
+              onEdit={() => setAdjust('fixed')}
+            />
+            {(settings.frequency === 'weekly' || settings.frequency === 'monthly') && (
+              <DetailRow
+                label="Spent before using the app"
+                value={formatPeso(effectiveStartingSpent(settings, today))}
+                onEdit={() => setAdjust('spent')}
+              />
+            )}
+          </View>
+        )}
 
         <NeuButton label="Record money received" onPress={() => setOpen(true)} />
         {settings?.frequency === 'irregular' && (
@@ -244,7 +272,55 @@ export default function WalletScreen() {
           }}
         />
       )}
+      {adjust === 'fixed' && settings && (
+        <AmountSheet
+          title="Fixed costs"
+          caption={`set aside per ${PERIOD_LABEL[settings.frequency]}`}
+          initial={settings.fixedCosts}
+          problem={fixedProblem}
+          onClose={() => setAdjust(null)}
+          onSave={(amount) => {
+            saveSettings({ ...settings, fixedCosts: amount });
+            setAdjust(null);
+          }}
+        />
+      )}
+      {adjust === 'spent' && settings && (
+        <AmountSheet
+          title="Spent before the app"
+          caption="already spent this period"
+          initial={effectiveStartingSpent(settings, today)}
+          problem={(amount) => (amount > Math.max(0, settings.amount - settings.fixedCosts) ? 'That is more than your budget for this period.' : null)}
+          onClose={() => setAdjust(null)}
+          onSave={(amount) => {
+            const { startingSpent: _s, startedOn: _d, ...rest } = settings;
+            saveSettings(amount > 0 ? { ...rest, startingSpent: amount, startedOn: today } : rest);
+            setAdjust(null);
+          }}
+        />
+      )}
     </SafeAreaView>
     </TabTransition>
+  );
+}
+
+function DetailRow({ label, value, onEdit }: { label: string; value: string; onEdit: () => void }) {
+  return (
+    <View style={{ minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+      <AppText variant="body" tone="muted" style={{ flex: 1 }}>
+        {label}
+      </AppText>
+      <AppText variant="label" numeric>
+        {value}
+      </AppText>
+      <Pressable
+        onPress={onEdit}
+        accessibilityRole="button"
+        accessibilityLabel={`Change ${label}, now ${value}`}
+        style={{ minHeight: 44, minWidth: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.base }}
+      >
+        <Ionicons name="pencil" size={16} color={palette.ink} />
+      </Pressable>
+    </View>
   );
 }

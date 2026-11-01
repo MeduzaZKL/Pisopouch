@@ -14,16 +14,20 @@ import { formatPeso } from '@/utils/currency';
 
 interface Props {
   preset: Preset;
+  /** Price to go back to. Defaults to the quick-log preset's own default. */
+  defaultAmount?: number;
+  /** Words under the number. */
+  caption?: string;
   onSave: (amount: number) => void;
   onReset: () => void;
   onClose: () => void;
 }
 
 /** Bottom sheet to change one tile's price. Mount it with `key={preset.id}` so it starts from that price. */
-export function PresetPriceSheet({ preset, onSave, onReset, onClose }: Props) {
+export function PresetPriceSheet({ preset, defaultAmount: fallback, caption = 'price when you tap this tile', onSave, onReset, onClose }: Props) {
   const insets = useSafeAreaInsets();
   const [amount, setAmount] = useState(preset.amount);
-  const defaultAmount = DEFAULT_PRESETS.find((p) => p.id === preset.id)?.amount ?? preset.amount;
+  const defaultAmount = fallback ?? DEFAULT_PRESETS.find((p) => p.id === preset.id)?.amount ?? preset.amount;
   const changed = amount !== preset.amount;
 
   return (
@@ -70,7 +74,7 @@ export function PresetPriceSheet({ preset, onSave, onReset, onClose }: Props) {
             </NeuPressable>
           </View>
 
-          <AmountDisplay compact value={amount} caption="price when you tap this tile" />
+          <AmountDisplay compact value={amount} caption={caption} />
           <NeuKeypad keyHeight={46} onKey={(key) => setAmount(textToAmount(applyKey(amountToText(amount), key, 4)))} />
 
           <NeuButton
