@@ -12,6 +12,7 @@ import { EnterView } from '@/components/ui/EnterView';
 import { TAB_BAR_CLEARANCE } from '@/components/ui/FloatingTabBar';
 import { TabTransition } from '@/components/ui/TabTransition';
 import { SwipeToDeleteRow } from '@/components/ui/SwipeToDeleteRow';
+import { LEATHER_LINE, LEATHER_TEXT, LEATHER_TEXT_SOFT, WalletCard } from '@/components/wallet/WalletCard';
 import { AmountSheet } from '@/components/wallet/AmountSheet';
 import { ReceiveSheet } from '@/components/wallet/ReceiveSheet';
 import { effectiveStartingSpent } from '@/features/budget';
@@ -90,50 +91,51 @@ export default function WalletScreen() {
         </View>
 
         <TourTarget id="wallet-hero">
-        <EnterView style={{ ...cardFill(), borderRadius: 22, padding: 20, gap: 6, boxShadow: extrudedShadow('md') }}>
-          <AppText variant="caption" tone="muted">
+        <EnterView>
+        <WalletCard>
+          <AppText variant="caption" style={{ color: LEATHER_TEXT_SOFT }}>
             Remaining allowance
           </AppText>
-          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1}>
+          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1} style={{ color: LEATHER_TEXT, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 }}>
             {formatPeso(summary.remaining)}
           </AppText>
           {summary.state === 'active' && (
             <>
-              <View style={{ height: 10, borderRadius: 5, backgroundColor: palette.base, overflow: 'hidden', marginTop: 6 }}>
+              <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(0,0,0,0.32)', overflow: 'hidden', marginTop: 6, boxShadow: 'inset 0px 2px 3px rgba(0,0,0,0.45)' }}>
                 <View
                   style={{
                     width: `${summary.pool > 0 ? Math.round((summary.remaining / summary.pool) * 100) : 0}%`,
                     height: '100%',
                     borderRadius: 5,
-                    backgroundColor: summary.remaining === 0 ? palette.red : palette.teal,
+                    backgroundColor: summary.remaining === 0 ? '#E8776E' : '#7FD3A3',
                   }}
                 />
               </View>
-              <AppText variant="caption" tone="muted">
+              <AppText variant="caption" style={{ color: LEATHER_TEXT_SOFT }}>
                 {summary.overspent ? 'You have used everything for this period. ' : ''}
                 {formatPeso(summary.used)} used of {formatPeso(summary.pool)} · until {summary.periodEnd ? shortDay(summary.periodEnd) : ''}
               </AppText>
             </>
           )}
           {summary.state === 'expired' && (
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" style={{ color: LEATHER_TEXT_SOFT }}>
               Your last allowance has run out. Add a top-up to keep tracking.
             </AppText>
           )}
           {summary.state === 'not_started' && (
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" style={{ color: LEATHER_TEXT_SOFT }}>
               Your allowance period has not started yet.
             </AppText>
           )}
           {summary.state === 'none' && (
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" style={{ color: LEATHER_TEXT_SOFT }}>
               Set up your allowance in Settings to see what is left.
             </AppText>
           )}
-          <View style={{ height: 1, backgroundColor: palette.line, marginVertical: 8 }} />
+          <View style={{ height: 1, backgroundColor: LEATHER_LINE, marginVertical: 8 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Ionicons name="calendar-outline" size={18} color={palette.inkSoft} />
-            <AppText variant="label" style={{ flex: 1 }}>
+            <Ionicons name="calendar-outline" size={18} color={LEATHER_TEXT_SOFT} />
+            <AppText variant="label" style={{ flex: 1, color: LEATHER_TEXT }}>
               {summary.nextExpected
                 ? `Next allowance ${shortDay(summary.nextExpected)} · ${
                     daysBetween(today, summary.nextExpected) === 1 ? 'tomorrow' : `in ${daysBetween(today, summary.nextExpected)} days`
@@ -143,9 +145,10 @@ export default function WalletScreen() {
                   : 'No schedule yet'}
             </AppText>
           </View>
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" style={{ color: LEATHER_TEXT_SOFT }}>
             {formatPeso(thisMonth)} recorded this month · {formatPeso(last30)} in 30 days
           </AppText>
+        </WalletCard>
         </EnterView>
         </TourTarget>
 

@@ -40,6 +40,9 @@ const LIGHT = {
   streakHero: '#0E5F94',
   warn: '#C98A16',
   /** Depth: a soft blue wash behind the top of each screen, and gradient ends for cards, buttons and the pouch. */
+  /** Leather for the Wallet card. */
+  leather: '#744A2A',
+  leatherEdge: '#4E2F18',
   glow: '#DDEBF7',
   cardTop: '#FFFFFF',
   cardBottom: '#F8F9FB',
@@ -85,6 +88,8 @@ const DARK: typeof LIGHT = {
   heat2: '#2C6E9C',
   streakHero: '#12557F',
   warn: '#E0A12B',
+  leather: '#573822',
+  leatherEdge: '#3A2312',
   glow: '#1B2A3C',
   cardTop: '#242934',
   cardBottom: '#1D2129',

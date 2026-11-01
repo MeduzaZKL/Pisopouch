@@ -1,4 +1,6 @@
-import { View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useState } from 'react';
+import { Pressable, View } from 'react-native';
 
 import { NeuButton, NeuSurface } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
@@ -7,6 +9,7 @@ import { extrudedShadow, gradient, palette } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
 
+import { LeatherSleeve } from './LeatherSleeve';
 import { TickMeter } from './TickMeter';
 
 /** Status colors on the light card. Always paired with a word, never color alone. */
@@ -32,74 +35,62 @@ interface Props {
 }
 
 export function HeroBudgetCard({ model, action }: Props) {
+  const [hidden, setHidden] = useState(false);
   const shownAmount = Math.round(useCountTo(model.amount));
   const showMeter = model.tone !== 'rest' && model.tone !== 'inactive';
 
   return (
     <View
-      accessible
-      accessibilityLiveRegion="polite"
-      accessibilityLabel={`${model.caption} ${formatPeso(model.amount)}. ${model.status}. ${model.detail}`}
       style={{ gap: 18 }}
     >
-      {/* The card peeking out of the pouch */}
-      <View>
-        <View
-          style={{
-            marginHorizontal: 14,
-            height: 72,
-            borderTopLeftRadius: 18,
-            borderTopRightRadius: 18,
-            backgroundColor: palette.pouchFlap,
-            ...gradient('linear-gradient(180deg, rgba(255,255,255,0.45), rgba(255,255,255,0))'),
-            paddingHorizontal: 16,
-            paddingTop: 12,
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            justifyContent: 'space-between',
-          }}
-        >
-          <AppText variant="label">PisoPouch</AppText>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: fills()[model.tone] }} />
-            <AppText variant="label">{model.status}</AppText>
-          </View>
-        </View>
-
-        {/* The pouch */}
-        <View
-          style={{
-            marginTop: -24,
-            borderRadius: 28,
-            backgroundColor: palette.pouch,
-            ...gradient(`linear-gradient(155deg, ${palette.pouchTop}, ${palette.pouch} 60%)`),
-            padding: 8,
-            boxShadow: extrudedShadow('lg'),
-          }}
-        >
-          <View
-            style={{
-              borderRadius: 21,
-              borderWidth: 1.5,
-              borderStyle: 'dashed',
-              borderColor: POUCH_STITCH,
-              paddingHorizontal: 20,
-              paddingTop: 30,
-              paddingBottom: 22,
-              gap: 2,
-            }}
+      <LeatherSleeve
+        card={
+          <>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' }}>
+                <AppText variant="caption" style={{ color: '#3A2A00', fontSize: 13, lineHeight: 16, fontWeight: '800' }}>
+                  ₱
+                </AppText>
+              </View>
+              <AppText variant="label" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                PisoPouch
+              </AppText>
+            </View>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: fills()[model.tone] }} />
+              <AppText variant="label" style={{ color: 'rgba(255,255,255,0.9)' }}>
+                {model.status}
+              </AppText>
+            </View>
+          </>
+        }
+      >
+        <AppText variant="caption" style={{ color: 'rgba(255,255,255,0.62)' }}>
+          {model.caption}
+        </AppText>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <AppText
+            variant="display"
+            numeric
+            style={{ color: palette.white, flexShrink: 1 }}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={`${model.caption} ${hidden ? 'hidden' : formatPeso(model.amount)}. ${model.status}. ${model.detail}`}
           >
-            <View style={{ position: 'absolute', top: 12, left: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: palette.pouchHole }} />
-            <View style={{ position: 'absolute', top: 12, right: 14, width: 8, height: 8, borderRadius: 4, backgroundColor: palette.pouchHole }} />
-            <AppText variant="caption" style={{ color: palette.pouchTextSoft }}>
-              {model.caption}
-            </AppText>
-            <AppText variant="display" numeric style={{ color: palette.white }}>
-              {formatPeso(shownAmount)}
-            </AppText>
-          </View>
+            {hidden ? '₱•••' : formatPeso(shownAmount)}
+          </AppText>
+          <Pressable
+            onPress={() => setHidden((v) => !v)}
+            accessibilityRole="button"
+            accessibilityLabel={hidden ? 'Show amount' : 'Hide amount'}
+            hitSlop={10}
+            style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Ionicons name={hidden ? 'eye-off' : 'eye'} size={16} color="rgba(255,255,255,0.85)" />
+          </Pressable>
         </View>
-      </View>
+      </LeatherSleeve>
 
       {showMeter ? (
         <NeuSurface variant="extruded" size="md" radius={22} style={{ padding: 14, gap: 14 }}>
