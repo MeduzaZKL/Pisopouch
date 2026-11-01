@@ -19,8 +19,8 @@ import { effectiveStartingSpent } from '@/features/budget';
 import { PERIOD_LABEL } from '@/features/onboarding/copy';
 import { sumReceived } from '@/features/stats/aggregate';
 import { getWalletSummary } from '@/features/wallet/summary';
-import { useExpenseStore } from '@/store/expenseStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useExpenseStore, useExpensesHydrated } from '@/store/expenseStore';
+import { useSettingsHydrated, useSettingsStore } from '@/store/settingsStore';
 import type { AllowanceEntry } from '@/types';
 import { useWalletHydrated, useWalletStore } from '@/store/walletStore';
 import { extrudedShadow, layout, palette, cardFill } from '@/theme';
@@ -49,6 +49,8 @@ export default function WalletScreen() {
   useTheme();
   const today = useToday();
   const hydrated = useWalletHydrated();
+  const expensesReady = useExpensesHydrated();
+  const settingsReady = useSettingsHydrated();
   const entries = useWalletStore((s) => s.entries);
   const addEntry = useWalletStore((s) => s.addEntry);
   const updateEntry = useWalletStore((s) => s.updateEntry);
@@ -61,7 +63,7 @@ export default function WalletScreen() {
   const [adjust, setAdjust] = useState<'fixed' | 'spent' | null>(null);
   const saveSettings = useSettingsStore((s) => s.saveSettings);
 
-  const summary = useMemo(() => getWalletSummary(settings, expenses, today), [settings, expenses, today]);
+  const summary = useMemo(() => getWalletSummary(settings, expenses, today, entries), [settings, expenses, today, entries]);
 
   const { thisMonth, last30 } = useMemo(() => {
     const { year, month } = parseDateKey(today);
@@ -71,7 +73,7 @@ export default function WalletScreen() {
     };
   }, [entries, today]);
 
-  if (!hydrated) return null;
+  if (!hydrated || !expensesReady || !settingsReady) return null;
 
   const fixedProblem = (amount: number): string | null =>
     settings && amount >= settings.amount ? 'That is your whole allowance. Lower it so some money is left to spend.' : null;
@@ -96,12 +98,12 @@ export default function WalletScreen() {
           <AppText variant="caption" style={{ color: LEATHER_TEXT_SOFT }}>
             Remaining allowance
           </AppText>
-          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1} style={{ color: LEATHER_TEXT, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 }}>
+          <AppText variant="display" numeric adjustsFontSizeToFit numberOfLines={1} style={{ color: LEATHER_TEXT, fontSize: 38, lineHeight: 44, textShadowColor: 'rgba(0,0,0,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 2 }}>
             {formatPeso(summary.remaining)}
           </AppText>
           {summary.state === 'active' && (
             <>
-              <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(0,0,0,0.32)', overflow: 'hidden', marginTop: 6, boxShadow: 'inset 0px 2px 3px rgba(0,0,0,0.45)' }}>
+              <View style={{ height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.32)', overflow: 'hidden', marginTop: 4, boxShadow: 'inset 0px 2px 3px rgba(0,0,0,0.45)' }}>
                 <View
                   style={{
                     width: `${summary.pool > 0 ? Math.round((summary.remaining / summary.pool) * 100) : 0}%`,
@@ -132,7 +134,7 @@ export default function WalletScreen() {
               Set up your allowance in Settings to see what is left.
             </AppText>
           )}
-          <View style={{ height: 1, backgroundColor: LEATHER_LINE, marginVertical: 8 }} />
+          <View style={{ height: 1, backgroundColor: LEATHER_LINE, marginVertical: 5 }} />
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
             <Ionicons name="calendar-outline" size={18} color={LEATHER_TEXT_SOFT} />
             <AppText variant="label" style={{ flex: 1, color: LEATHER_TEXT }}>

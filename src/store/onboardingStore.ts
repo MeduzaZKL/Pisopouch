@@ -16,6 +16,8 @@ export interface OnboardingDraft {
   receivedOn?: DateKey | null;
   /** Original frequency; cleared if the user switches to another frequency. */
   originalFrequency?: AllowanceFrequency | null;
+  absorbedIncomeIds?: string[];
+  preTopUpExpenseIds?: string[];
   /** Weekly and monthly: pesos of this period's allowance already spent before setup. */
   alreadySpent: number;
 }
@@ -46,6 +48,8 @@ const INITIAL: OnboardingDraft = {
   coverDays: 7,
   receivedOn: null,
   originalFrequency: null,
+  absorbedIncomeIds: [],
+  preTopUpExpenseIds: [],
   alreadySpent: 0,
 };
 
@@ -57,6 +61,8 @@ export const useOnboardingStore = create<OnboardingDraft & OnboardingActions>()(
       mode: 'edit',
       frequency: settings.frequency,
       originalFrequency: settings.frequency,
+      absorbedIncomeIds: settings.absorbedIncomeIds ?? [],
+      preTopUpExpenseIds: settings.preTopUpExpenseIds ?? [],
       amount: settings.amount,
       schoolDays: settings.schoolDays.length > 0 ? settings.schoolDays : INITIAL.schoolDays,
       fixedCosts: settings.fixedCosts,

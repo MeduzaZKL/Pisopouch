@@ -6,7 +6,7 @@ import {
   type DailyBudget,
   type SafeToSpend,
 } from '@/features/budget';
-import type { AllowanceSettings, DateKey, Expense } from '@/types';
+import type { AllowanceEntry, AllowanceSettings, DateKey, Expense } from '@/types';
 import { formatPeso } from '@/utils/currency';
 
 export interface DashboardBudget {
@@ -27,13 +27,22 @@ export function getDashboardBudget(
   settings: AllowanceSettings,
   expenses: Expense[],
   today: DateKey,
+  entries: AllowanceEntry[] = [],
 ): DashboardBudget {
-  const periodStart = calcDailyBudget({ settings, today, spentBeforeToday: 0 }).periodStart ?? today;
+  const original = calcDailyBudget({ settings, today, spentBeforeToday: 0 });
+  const periodStart = original.periodStart ?? today;
+  const extra = entries.reduce((sum, entry) => entry.budgetEffect === 'extra'
+    && !settings.absorbedIncomeIds?.includes(entry.id)
+    && entry.dateKey >= periodStart && entry.dateKey <= today
+    && original.periodEnd !== null && entry.dateKey <= original.periodEnd
+    ? sum + entry.amount : sum, 0);
+  const effective = { ...settings, amount: settings.amount + extra };
+  const budgetExpenses = expenses.filter((e) => !settings.preTopUpExpenseIds?.includes(e.id));
   const spentBeforeToday =
-    total(expenses.filter((e) => e.dateKey >= periodStart && e.dateKey < today)) +
+    total(budgetExpenses.filter((e) => e.dateKey >= periodStart && e.dateKey < today)) +
     effectiveStartingSpent(settings, today);
-  const budget = calcDailyBudget({ settings, today, spentBeforeToday });
-  const spentToday = total(expenses.filter((e) => e.dateKey === today));
+  const budget = calcDailyBudget({ settings: effective, today, spentBeforeToday });
+  const spentToday = total(budgetExpenses.filter((e) => e.dateKey === today));
 
   return { budget, spentToday, safe: getSafeToSpend(budget.limit, spentToday), frequency: settings.frequency };
 }

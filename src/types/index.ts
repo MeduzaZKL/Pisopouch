@@ -33,6 +33,10 @@ export interface AllowanceSettings {
   startingSpent?: number;
   /** The day setup was finished. Pairs with `startingSpent`. */
   startedOn?: DateKey;
+  /** Receipts already included in an irregular top-up's amount. */
+  absorbedIncomeIds?: string[];
+  /** Expenses already settled before an irregular top-up started. */
+  preTopUpExpenseIds?: string[];
 }
 
 /** One logged expense. Fixed costs set aside during onboarding are never logged as expenses. */
@@ -61,4 +65,6 @@ export interface AllowanceEntry {
   /** Local calendar day the money arrived. */
   dateKey: DateKey;
   createdAt: number;
+  /** Missing on older saves means already included in the configured allowance. */
+  budgetEffect?: 'included' | 'extra';
 }

@@ -5,6 +5,7 @@ import { Pressable, useWindowDimensions, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { Kuwi } from '@/components/ui/Kuwi';
 import { TOUR_STEPS } from '@/features/tour/steps';
+import { measureTarget, type TourRect } from '@/features/tour/measureTarget';
 import { useExpenseStore } from '@/store/expenseStore';
 import { useTheme } from '@/store/themeStore';
 import { useTutorialStore } from '@/store/tutorialStore';
@@ -15,13 +16,6 @@ import { getTourTarget } from './TourTarget';
 
 const PAD = 8;
 const CARD_MARGIN = 16;
-
-interface Rect {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-}
 
 /**
  * A guided tour over the real screens: dims everything except one area, with Kuwi explaining it.
@@ -34,13 +28,13 @@ export function TourOverlay() {
   const finish = useTutorialStore((s) => s.finishTour);
   const pathname = usePathname();
   const { height } = useWindowDimensions();
-  const [rect, setRect] = useState<Rect | null>(null);
+  const [rect, setRect] = useState<TourRect | null>(null);
   const [ready, setReady] = useState(false);
-  const seq = useRef(0);
   const expenseCount = useExpenseStore((s) => s.expenses.length);
   const newestId = useExpenseStore((s) => s.expenses[0]?.id);
   const removeExpense = useExpenseStore((s) => s.removeExpense);
   const startCount = useRef(0);
+  const startZeroSpendDays = useRef<string[]>([]);
   const [taskDone, setTaskDone] = useState(false);
 
   const current = step !== null ? TOUR_STEPS[step] : null;
@@ -50,15 +44,21 @@ export function TourOverlay() {
   useEffect(() => {
     setTaskDone(false);
     startCount.current = useExpenseStore.getState().expenses.length;
+    startZeroSpendDays.current = useExpenseStore.getState().zeroSpendDays;
   }, [step]);
 
   // The task is done when a new expense appears. It was practice, so it is removed, then the tour moves on.
   const taskTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
     if (current?.task !== 'log' || taskDone || expenseCount <= startCount.current || !newestId) return;
+    const practiceDay = useExpenseStore.getState().expenses.find((e) => e.id === newestId)?.dateKey;
+    removeExpense(newestId);
+    if (practiceDay && startZeroSpendDays.current.includes(practiceDay)
+      && !useExpenseStore.getState().zeroSpendDays.includes(practiceDay)) {
+      useExpenseStore.getState().toggleZeroSpend(practiceDay);
+    }
     setTaskDone(true);
     taskTimer.current = setTimeout(() => {
-      removeExpense(newestId);
       goTo((step ?? 0) + 1);
     }, 1100);
   }, [expenseCount, newestId, current, taskDone, step, goTo, removeExpense]);
@@ -75,30 +75,19 @@ export function TourOverlay() {
     setRect(null);
     setReady(false);
     if (!current) return;
-    const mine = ++seq.current;
-    if (!pathname.startsWith(current.route)) router.replace(current.route);
-
-    let tries = 0;
-    const find = () => {
-      if (mine !== seq.current) return;
-      if (!current.target) {
-        setReady(true);
-        return;
-      }
-      const node = getTourTarget(current.target);
-      if (node && pathname.startsWith(current.route)) {
-        node.measureInWindow((x, y, w, h) => {
-          if (mine !== seq.current) return;
-          if (w > 0 && h > 0) {
-            setRect({ x, y, w, h });
-            setReady(true);
-          } else if (tries++ < 30) setTimeout(find, 80);
-        });
-      } else if (tries++ < 30) setTimeout(find, 80);
-      else setReady(true); // Target never showed up: still explain, without a spotlight.
-    };
-    const t = setTimeout(find, 350);
-    return () => clearTimeout(t);
+    if (pathname !== current.route) {
+      router.replace(current.route);
+      return;
+    }
+    const target = current.target;
+    if (!target) {
+      setReady(true);
+      return;
+    }
+    return measureTarget(() => getTourTarget(target), (measured) => {
+      setRect(measured);
+      setReady(true);
+    });
   }, [current, pathname]);
 
   if (!current || step === null) return null;
@@ -128,7 +117,7 @@ export function TourOverlay() {
           <View pointerEvents="none" style={{ position: 'absolute', left: spot.x, top: spot.y, width: spot.w, height: spot.h, borderRadius: 26, borderWidth: 2.5, borderColor: palette.white, pointerEvents: 'none' }} />
         </>
       ) : (
-        <Dim style={{ left: 0, right: 0, top: 0, bottom: 0 }} onPress={next} />
+        <Dim style={{ left: 0, right: 0, top: 0, bottom: 0 }} onPress={ready ? next : undefined} />
       )}
 
       {ready && (

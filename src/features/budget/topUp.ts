@@ -7,15 +7,17 @@ export interface TopUpInput {
   amount: number;
   /** How many days the new money has to last. */
   days: number;
-  /** Unspent money from the old period to carry over (pool left before today). 0 to start fresh. */
+  /** Unspent money after all spending so far. 0 to start fresh. */
   carryOver?: number;
+  preTopUpExpenseIds?: string[];
+  absorbedIncomeIds?: string[];
 }
 
 /**
  * A new top-up for an irregular allowance: a fresh period starting today.
  * Fixed costs are set aside again from the new total, as they are for every top-up.
  */
-export function buildTopUp({ settings, today, amount, days, carryOver = 0 }: TopUpInput): AllowanceSettings {
+export function buildTopUp({ settings, today, amount, days, carryOver = 0, preTopUpExpenseIds = [], absorbedIncomeIds = [] }: TopUpInput): AllowanceSettings {
   return {
     ...settings,
     amount: Math.max(0, Math.trunc(amount)) + Math.max(0, Math.trunc(carryOver)),
@@ -23,5 +25,7 @@ export function buildTopUp({ settings, today, amount, days, carryOver = 0 }: Top
     coverDays: Math.max(1, Math.trunc(days)),
     startingSpent: undefined,
     startedOn: undefined,
+    preTopUpExpenseIds,
+    absorbedIncomeIds,
   };
 }

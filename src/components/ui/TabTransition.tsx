@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Animated, PanResponder } from 'react-native';
 
+import { swipeLock } from '@/utils/swipeLock';
+
 import { pageFill } from '@/theme';
 import { useCurrentStep } from '@/store/tutorialStore';
 
@@ -19,7 +21,7 @@ let lastIndex = 0;
 export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[number]; children: ReactNode }) {
   const reduced = useReducedMotion();
   const p = useRef(new Animated.Value(0)).current;
-  const dir = useRef(0);
+  const [direction] = useState(() => Math.sign(TAB_ORDER.indexOf(route) - lastIndex));
   const touring = useCurrentStep() !== null;
   const live = useRef({ route, touring });
   live.current = { route, touring };
@@ -28,9 +30,9 @@ export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[n
   // sideways claim the gesture first, and it is off while the tutorial is running.
   const [pan] = useState(() =>
     PanResponder.create({
-      onMoveShouldSetPanResponder: (_, g) => !live.current.touring && Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
+      onMoveShouldSetPanResponder: (_, g) => !live.current.touring && !swipeLock.active && Math.abs(g.dx) > 24 && Math.abs(g.dx) > Math.abs(g.dy) * 2,
       onPanResponderRelease: (_, g) => {
-        if (live.current.touring) return;
+        if (live.current.touring || swipeLock.active) return;
         const at = TAB_ORDER.indexOf(live.current.route);
         const next = g.dx < -60 || g.vx < -0.6 ? at + 1 : g.dx > 60 || g.vx > 0.6 ? at - 1 : at;
         if (next !== at && next >= 0 && next < TAB_ORDER.length) router.replace(TAB_ORDER[next]);
@@ -38,11 +40,9 @@ export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[n
     }),
   );
 
-  if (dir.current === 0) {
-    const index = TAB_ORDER.indexOf(route);
-    dir.current = index === lastIndex ? 0.0001 : Math.sign(index - lastIndex);
-    lastIndex = index;
-  }
+  useEffect(() => {
+    lastIndex = TAB_ORDER.indexOf(route);
+  }, [route]);
 
   useEffect(() => {
     const anim = Animated.timing(p, { toValue: 1, duration: reduced ? MOTION.instant : MOTION.base, easing: easeOut, useNativeDriver: useNative });
@@ -50,7 +50,7 @@ export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[n
     return () => anim.stop();
   }, [p, reduced]);
 
-  const shift = reduced ? 0 : Math.round(dir.current) * 8;
+  const shift = reduced ? 0 : direction * 8;
 
   return (
     <Animated.View

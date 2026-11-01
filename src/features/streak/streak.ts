@@ -23,7 +23,7 @@ export interface StreakSummary {
  * - Days off are neutral: they never break a streak, and logging on one still counts as a logged day.
  * - Today never breaks the streak; it is still open until midnight.
  */
-export function computeStreaks(expenses: Expense[], today: DateKey, schoolDays: Weekday[] = []): StreakSummary {
+export function computeStreaks(expenses: Pick<Expense, 'dateKey'>[], today: DateKey, schoolDays: Weekday[] = []): StreakSummary {
   const logged = new Set<DateKey>(expenses.map((e) => e.dateKey));
   let first: DateKey | null = null;
   for (const k of logged) if (!first || k < first) first = k;
@@ -101,7 +101,7 @@ export function dayState(key: DateKey, today: DateKey, logged: Set<DateKey>, fir
 }
 
 /** Weeks of a month, Monday first, with null padding. */
-export function monthWeeks(year: number, month: number, today: DateKey, expenses: Expense[], schoolDays: Weekday[]): (CalendarDay | null)[][] {
+export function monthWeeks(year: number, month: number, today: DateKey, expenses: Pick<Expense, 'dateKey'>[], schoolDays: Weekday[]): (CalendarDay | null)[][] {
   const logged = new Set<DateKey>(expenses.map((e) => e.dateKey));
   let first: DateKey | null = null;
   for (const k of logged) if (!first || k < first) first = k;
@@ -120,7 +120,7 @@ export function monthWeeks(year: number, month: number, today: DateKey, expenses
 }
 
 /** Monday to Sunday of the week holding `today`. */
-export function weekDays(today: DateKey, expenses: Expense[], schoolDays: Weekday[]): (CalendarDay & { letter: string })[] {
+export function weekDays(today: DateKey, expenses: Pick<Expense, 'dateKey'>[], schoolDays: Weekday[]): (CalendarDay & { letter: string })[] {
   const logged = new Set<DateKey>(expenses.map((e) => e.dateKey));
   let first: DateKey | null = null;
   for (const k of logged) if (!first || k < first) first = k;

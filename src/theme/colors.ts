@@ -106,6 +106,8 @@ export type Scheme = 'light' | 'dark';
 /**
  * The live colours. Everything reads from this object at render time, and `applyScheme` rewrites it
  * in place, so a screen that re-renders picks up the new theme.
+ * Keep React Compiler disabled while consumers use this mutable object: compiler-cached
+ * styles and children do not track these mutations and can retain the previous scheme.
  */
 export const palette: Palette = { ...LIGHT };
 

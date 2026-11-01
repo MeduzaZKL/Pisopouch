@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
+import Animated, { Easing, FadeInDown, LinearTransition, ReduceMotion } from 'react-native-reanimated';
 
-import { EnterView } from '@/components/ui/EnterView';
 import { SwipeToDeleteRow } from '@/components/ui/SwipeToDeleteRow';
 import { AppText } from '@/components/ui/AppText';
 import { iconForPreset } from '@/features/expenses/presets';
@@ -10,6 +10,7 @@ import type { Expense } from '@/types';
 import { formatPeso } from '@/utils/currency';
 
 const ROW_RADIUS = 18;
+const EASE = Easing.bezier(0.16, 1, 0.3, 1);
 
 const timeOf = (ms: number): string =>
   new Date(ms).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -35,7 +36,11 @@ export function ActivityFeed({ expenses, onDelete }: Props) {
   return (
     <View style={{ gap: 14 }}>
       {expenses.map((expense) => (
-        <EnterView key={expense.id}>
+        <Animated.View
+          key={expense.id}
+          entering={FadeInDown.duration(300).easing(EASE).reduceMotion(ReduceMotion.System)}
+          layout={LinearTransition.duration(200).easing(EASE).reduceMotion(ReduceMotion.System)}
+        >
         <SwipeToDeleteRow
           radius={ROW_RADIUS}
           accessibilityLabel={`${expense.label}, ${formatPeso(expense.amount)}, ${timeOf(expense.createdAt)}`}
@@ -69,7 +74,7 @@ export function ActivityFeed({ expenses, onDelete }: Props) {
             </AppText>
           </View>
         </SwipeToDeleteRow>
-        </EnterView>
+        </Animated.View>
       ))}
     </View>
   );

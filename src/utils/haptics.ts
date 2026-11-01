@@ -11,3 +11,23 @@ export function tapHaptic(): void {
     // ignore
   }
 }
+
+/** Medium bump when a swipe crosses the "release to delete" line. */
+export function thresholdHaptic(): void {
+  try {
+    if (!useProfileStore.getState().hapticsOn) return;
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+  } catch {
+    // ignore
+  }
+}
+
+/** Soft confirmation once something has been logged or removed. */
+export function doneHaptic(): void {
+  try {
+    if (!useProfileStore.getState().hapticsOn) return;
+    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+  } catch {
+    // ignore
+  }
+}

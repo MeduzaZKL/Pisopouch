@@ -1,6 +1,7 @@
 import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 import { Appearance } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
@@ -26,7 +27,7 @@ export default function RootLayout() {
   if ((!loaded && !error) || !themeReady) return null;
 
   return (
-    <>
+    <GestureHandlerRootView style={{ flex: 1 }}>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
@@ -42,6 +43,6 @@ export default function RootLayout() {
       </Stack>
       <MainTabBar />
       <TourOverlay />
-    </>
+    </GestureHandlerRootView>
   );
 }

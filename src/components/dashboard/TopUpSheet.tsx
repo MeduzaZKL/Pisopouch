@@ -32,6 +32,7 @@ export function TopUpSheet({ onClose }: Props) {
   const saveSettings = useSettingsStore((s) => s.saveSettings);
   const expenses = useExpenseStore((s) => s.expenses);
   const addWalletEntry = useWalletStore((s) => s.addEntry);
+  const entries = useWalletStore((s) => s.entries);
 
   const [amount, setAmount] = useState(0);
   const [days, setDays] = useState(settings?.coverDays ?? 7);
@@ -39,8 +40,8 @@ export function TopUpSheet({ onClose }: Props) {
 
   if (!settings || settings.frequency !== 'irregular') return null;
 
-  const current = getDashboardBudget(settings, expenses, today);
-  const leftover = current.budget.status === 'active' ? current.budget.poolRemaining : 0;
+  const current = getDashboardBudget(settings, expenses, today, entries);
+  const leftover = current.budget.status === 'active' ? Math.max(0, current.budget.poolRemaining - current.spentToday) : 0;
   const carryOver = carry ? leftover : 0;
   const total = amount + carryOver;
   const schoolDaysInPeriod = countSchoolDays(today, addDays(today, days - 1), settings.schoolDays);
@@ -48,7 +49,10 @@ export function TopUpSheet({ onClose }: Props) {
 
   const save = () => {
     if (amount <= 0) return;
-    saveSettings(buildTopUp({ settings, today, amount, days, carryOver }));
+    saveSettings(buildTopUp({ settings, today, amount, days, carryOver,
+      preTopUpExpenseIds: expenses.filter((e) => e.dateKey <= today).map((e) => e.id),
+      absorbedIncomeIds: entries.filter((e) => e.dateKey <= today).map((e) => e.id),
+    }));
     addWalletEntry({ amount, note: 'Top-up', dateKey: today });
     onClose();
   };

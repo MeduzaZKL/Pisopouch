@@ -24,7 +24,7 @@ interface Props {
   /** Set when correcting an existing entry. */
   entry?: AllowanceEntry;
   onClose: () => void;
-  onSave: (input: { amount: number; note: string; dateKey: DateKey }) => void;
+  onSave: (input: { amount: number; note: string; dateKey: DateKey; budgetEffect?: AllowanceEntry['budgetEffect'] }) => void;
 }
 
 /** Record money you actually received. It is never worked out from your expenses. */
@@ -33,10 +33,11 @@ export function ReceiveSheet({ today, entry, onClose, onSave }: Props) {
   const [amount, setAmount] = useState(entry?.amount ?? 0);
   const [note, setNote] = useState(entry ? entry.note : 'Allowance');
   const [dateKey, setDateKey] = useState<DateKey>(entry?.dateKey ?? today);
+  const [budgetEffect, setBudgetEffect] = useState<'included' | 'extra'>(entry?.budgetEffect ?? 'included');
 
   const save = () => {
     if (amount <= 0) return;
-    onSave({ amount, note: note.trim(), dateKey });
+    onSave({ amount, note: note.trim(), dateKey, budgetEffect });
   };
 
   return (
@@ -133,6 +134,12 @@ export function ReceiveSheet({ today, entry, onClose, onSave }: Props) {
                 </View>
               </View>
 
+              <View style={{ gap: 8 }}>
+                <AppText variant="label">How should this affect your budget?</AppText>
+                <NeuChip label="Already in my allowance" selected={budgetEffect === 'included'} onPress={() => setBudgetEffect('included')} />
+                <NeuChip label="Extra money — add to budget" selected={budgetEffect === 'extra'} onPress={() => setBudgetEffect('extra')} />
+                <AppText variant="caption" tone="muted">Choose extra only for money outside the allowance you set up. It is added to the period when you received it.</AppText>
+              </View>
               <AmountDisplay compact value={amount} caption="received" />
               <NeuKeypad keyHeight={46} onKey={(key) => setAmount(textToAmount(applyKey(amountToText(amount), key, 6)))} />
               <NeuButton label={amount > 0 ? (entry ? `Update to ${formatPeso(amount)}` : `Save ${formatPeso(amount)}`) : 'Enter an amount'} disabled={amount <= 0} onPress={save} />

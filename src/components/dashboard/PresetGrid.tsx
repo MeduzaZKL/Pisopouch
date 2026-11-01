@@ -1,8 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
+import Animated, { Easing, FadeInDown, ReduceMotion } from 'react-native-reanimated';
 
 import { LogChip } from '@/components/dashboard/LogChip';
+import { LogRipple } from '@/components/dashboard/LogRipple';
 import { NeuPressable, useGridCell } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import { PulseRing } from '@/components/ui/PulseRing';
@@ -12,6 +14,12 @@ import { palette, radius } from '@/theme';
 import { formatPeso } from '@/utils/currency';
 
 const GAP = 14;
+const STAGGER = 40;
+const enter = (i: number) =>
+  FadeInDown.delay(Math.min(i, 8) * STAGGER)
+    .duration(300)
+    .easing(Easing.bezier(0.16, 1, 0.3, 1))
+    .reduceMotion(ReduceMotion.System);
 
 interface Props {
   presets: Preset[];
@@ -44,9 +52,9 @@ export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }
 
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: GAP }}>
-      {presets.map((preset) => (
+      {presets.map((preset, i) => (
+        <Animated.View key={preset.id} entering={enter(i)}>
         <NeuPressable
-          key={preset.id}
           onPress={() => (editing ? onEdit(preset) : logWithChip(preset))}
           onLongPress={() => onEdit(preset)}
           haptic={!editing}
@@ -58,6 +66,7 @@ export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }
           style={tile}
         >
           {pulseId === preset.id && <PulseRing radius={radius.lg} />}
+          {flash?.id === preset.id && <LogRipple key={`r${flash.n}`} radius={radius.lg} />}
           {flash?.id === preset.id && <LogChip key={flash.n} amount={preset.amount} />}
           {editing && (
             <View
@@ -84,8 +93,10 @@ export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }
             {formatPeso(preset.amount)}
           </AppText>
         </NeuPressable>
+        </Animated.View>
       ))}
 
+      <Animated.View entering={enter(presets.length)}>
       <NeuPressable
         onPress={onOther}
         disabled={editing}
@@ -101,6 +112,7 @@ export function PresetGrid({ presets, editing, onLog, onEdit, onOther, pulseId }
           Any amount
         </AppText>
       </NeuPressable>
+      </Animated.View>
     </View>
   );
 }
