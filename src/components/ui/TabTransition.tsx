@@ -21,7 +21,7 @@ let lastIndex = 0;
 export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[number]; children: ReactNode }) {
   const reduced = useReducedMotion();
   const p = useRef(new Animated.Value(0)).current;
-  const [direction] = useState(() => Math.sign(TAB_ORDER.indexOf(route) - lastIndex));
+  const dir = useRef(0);
   const touring = useCurrentStep() !== null;
   const live = useRef({ route, touring });
   live.current = { route, touring };
@@ -40,9 +40,11 @@ export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[n
     }),
   );
 
-  useEffect(() => {
-    lastIndex = TAB_ORDER.indexOf(route);
-  }, [route]);
+  if (dir.current === 0) {
+    const index = TAB_ORDER.indexOf(route);
+    dir.current = index === lastIndex ? 0.0001 : Math.sign(index - lastIndex);
+    lastIndex = index;
+  }
 
   useEffect(() => {
     const anim = Animated.timing(p, { toValue: 1, duration: reduced ? MOTION.instant : MOTION.base, easing: easeOut, useNativeDriver: useNative });
@@ -50,7 +52,7 @@ export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[n
     return () => anim.stop();
   }, [p, reduced]);
 
-  const shift = reduced ? 0 : direction * 8;
+  const shift = reduced ? 0 : Math.round(dir.current) * 8;
 
   return (
     <Animated.View

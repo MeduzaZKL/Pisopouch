@@ -8,9 +8,7 @@ import { AmountDisplay } from '@/components/onboarding/AmountDisplay';
 import { AppText } from '@/components/ui/AppText';
 import { CATEGORIES, SUGGESTION_CATEGORY } from '@/features/expenses/categories';
 import { amountToText, applyKey, textToAmount } from '@/features/onboarding/amountInput';
-import type { DateKey, Expense, ExpenseCategory } from '@/types';
-import { addDays } from '@/utils/dates';
-import { useToday } from '@/utils/useToday';
+import type { ExpenseCategory } from '@/types';
 import { layout, palette } from '@/theme';
 
 const MAX_LABEL = 30;
@@ -19,26 +17,21 @@ const SUGGESTIONS = Object.keys(SUGGESTION_CATEGORY);
 interface Props {
   visible: boolean;
   onClose: () => void;
-  initial?: Expense;
-  allowDate?: boolean;
   /** `label` is what the person typed, trimmed; it may be empty. */
-  onLog: (amount: number, label: string, category: ExpenseCategory, dateKey: DateKey) => void;
+  onLog: (amount: number, label: string, category: ExpenseCategory) => void;
 }
 
 /** Bottom sheet for amounts that don't have a tile. Same single action: type it, tap Log. */
-export function CustomAmountSheet({ visible, onClose, onLog, initial, allowDate = false }: Props) {
+export function CustomAmountSheet({ visible, onClose, onLog }: Props) {
   const insets = useSafeAreaInsets();
-  const today = useToday();
-  const [amount, setAmount] = useState(initial?.amount ?? 0);
-  const [label, setLabel] = useState(initial?.label ?? '');
-  const [category, setCategory] = useState<ExpenseCategory>(initial?.category ?? 'other');
-  const [dateKey, setDateKey] = useState(initial?.dateKey ?? today);
+  const [amount, setAmount] = useState(0);
+  const [label, setLabel] = useState('');
+  const [category, setCategory] = useState<ExpenseCategory>('other');
 
   const reset = () => {
     setAmount(0);
     setLabel('');
     setCategory('other');
-    setDateKey(today);
   };
 
   const close = () => {
@@ -48,7 +41,7 @@ export function CustomAmountSheet({ visible, onClose, onLog, initial, allowDate 
 
   const log = () => {
     if (amount <= 0) return;
-    onLog(amount, label.trim(), category, allowDate ? dateKey : today);
+    onLog(amount, label.trim(), category);
     reset();
   };
 
@@ -84,7 +77,7 @@ export function CustomAmountSheet({ visible, onClose, onLog, initial, allowDate 
           >
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <AppText variant="title" accessibilityRole="header">
-              {initial ? 'Edit expense' : 'Other expense'}
+              Other expense
             </AppText>
             <NeuPressable
               onPress={close}
@@ -97,20 +90,6 @@ export function CustomAmountSheet({ visible, onClose, onLog, initial, allowDate 
             </NeuPressable>
           </View>
 
-          {allowDate && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-              <NeuPressable accessibilityLabel="One day earlier" onPress={() => setDateKey((day) => addDays(day, -1))} style={{ padding: 12, minHeight: 48, minWidth: 48 }}>
-                <Ionicons name="chevron-back" size={20} color={palette.ink} />
-              </NeuPressable>
-              <View style={{ flex: 1, alignItems: 'center' }} accessibilityLiveRegion="polite">
-                <AppText variant="caption" tone="muted">Expense date</AppText>
-                <AppText variant="heading">{dateKey === today ? 'Today' : dateKey}</AppText>
-              </View>
-              <NeuPressable accessibilityLabel="One day later" disabled={dateKey >= today} onPress={() => setDateKey((day) => day < today ? addDays(day, 1) : day)} style={{ padding: 12, minHeight: 48, minWidth: 48 }}>
-                <Ionicons name="chevron-forward" size={20} color={palette.ink} />
-              </NeuPressable>
-            </View>
-          )}
           <View style={{ gap: 8 }}>
             <AppText variant="label">What was it for? (optional)</AppText>
             <TextInput
@@ -158,7 +137,7 @@ export function CustomAmountSheet({ visible, onClose, onLog, initial, allowDate 
 
           <AmountDisplay compact value={amount} caption="amount" />
           <NeuKeypad keyHeight={46} onKey={(key) => setAmount(textToAmount(applyKey(amountToText(amount), key, 5)))} />
-          <NeuButton label={amount > 0 ? `${initial ? 'Save' : 'Log'} ${amount.toLocaleString('en-US')} pesos${label.trim() ? ` for ${label.trim()}` : ''}` : 'Enter an amount'} disabled={amount <= 0} onPress={log} />
+          <NeuButton label={amount > 0 ? `Log ${amount.toLocaleString('en-US')} pesos${label.trim() ? ` for ${label.trim()}` : ''}` : 'Enter an amount'} disabled={amount <= 0} onPress={log} />
           </ScrollView>
         </Pressable>
       </Pressable>

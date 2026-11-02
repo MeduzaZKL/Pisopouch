@@ -9,9 +9,9 @@ import { useHydrated } from './useHydrated';
 interface WalletState {
   /** Money the person recorded as received, newest day first. */
   entries: AllowanceEntry[];
-  addEntry: (input: { amount: number; note: string; dateKey: DateKey; budgetEffect?: AllowanceEntry['budgetEffect'] }) => AllowanceEntry;
+  addEntry: (input: { amount: number; note: string; dateKey: DateKey }) => AllowanceEntry;
   /** Fix the amount, note or day of an entry. */
-  updateEntry: (id: string, input: { amount: number; note: string; dateKey: DateKey; budgetEffect?: AllowanceEntry['budgetEffect'] }) => void;
+  updateEntry: (id: string, input: { amount: number; note: string; dateKey: DateKey }) => void;
   removeEntry: (id: string) => void;
   clearEntries: () => void;
 }

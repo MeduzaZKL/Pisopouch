@@ -27,7 +27,7 @@ export function WhatIfCard({ limit, spentToday, onLog }: Props) {
     value === 0
       ? `You have ${formatPeso(Math.max(0, limit - spentToday))} left today. Drag to try an amount.`
       : after.level === 'over'
-        ? `${formatPeso(-after.left)} over today's spending limit.`
+        ? `${formatPeso(-after.left)} over today's number. Tomorrow's number would adjust.`
         : `${formatPeso(after.left)} would be left today.`;
 
   const nudge = (d: number) => {

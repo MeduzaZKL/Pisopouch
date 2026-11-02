@@ -22,7 +22,7 @@ import { useTutorialStore } from '@/store/tutorialStore';
 import { useReminderStore } from '@/store/reminderStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useWalletStore } from '@/store/walletStore';
-import { accentFill, extrudedShadow, layout, palette, cardFill } from '@/theme';
+import { extrudedShadow, layout, palette, cardFill } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
 import { Segmented } from '@/components/stats/Segmented';
@@ -35,7 +35,6 @@ export default function SettingsScreen() {
   useTheme();
   const today = useToday();
   const expenses = useExpenseStore((s) => s.expenses);
-  const zeroSpendDays = useExpenseStore((s) => s.zeroSpendDays);
   const clearExpenses = useExpenseStore((s) => s.clearExpenses);
   const expensesHydrated = useExpensesHydrated();
   const profileHydrated = useProfileHydrated();
@@ -63,7 +62,7 @@ export default function SettingsScreen() {
   const [topUpOpen, setTopUpOpen] = useState(false);
   const loadAllowance = useOnboardingStore((s) => s.loadFrom);
 
-  const stats = useMemo(() => computeStats(expenses, today, settings?.schoolDays, zeroSpendDays), [expenses, today, settings, zeroSpendDays]);
+  const stats = useMemo(() => computeStats(expenses, today, settings?.schoolDays), [expenses, today, settings]);
   const streak = Math.round(useCountTo(stats.streak));
   const totalDays = Math.round(useCountTo(stats.totalDays));
   const transactions = Math.round(useCountTo(stats.transactions));
@@ -108,41 +107,24 @@ export default function SettingsScreen() {
           Settings
         </AppText>
 
-        <EnterView style={{ alignItems: 'center', gap: 18, paddingTop: 4 }}>
-          <Pressable
-            onPress={() => setEditing(true)}
-            accessibilityRole="button"
-            accessibilityLabel="Change profile picture"
-            style={({ pressed }) => ({
-              padding: 6,
-              borderRadius: 64,
-              ...cardFill(),
-              borderWidth: 1,
-              borderColor: palette.line,
-              boxShadow: extrudedShadow(pressed ? 'sm' : 'md'),
-              transform: [{ scale: pressed ? 0.97 : 1 }],
-            })}
-          >
-            <View style={{ padding: 1, borderRadius: 57, backgroundColor: palette.line }}>
-              <Avatar avatar={avatar} size={112} />
-            </View>
+        <EnterView style={{ alignItems: 'center', gap: 12 }}>
+          <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel="Change profile picture">
+            <Avatar avatar={avatar} size={112} />
             <View
               style={{
                 position: 'absolute',
                 right: 0,
                 bottom: 0,
-                width: 42,
-                height: 42,
-                borderRadius: 21,
-                ...accentFill(),
-                borderWidth: 3,
-                borderColor: palette.card,
+                width: 34,
+                height: 34,
+                borderRadius: 17,
+                backgroundColor: palette.card,
                 alignItems: 'center',
                 justifyContent: 'center',
-                boxShadow: extrudedShadow('md'),
+                boxShadow: extrudedShadow('sm'),
               }}
             >
-              <Ionicons name="camera" size={18} color={palette.white} />
+              <Ionicons name="camera" size={17} color={palette.accent} />
             </View>
           </Pressable>
           <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={`Name: ${name || 'not set'}. Edit`} hitSlop={8}>
@@ -178,8 +160,8 @@ export default function SettingsScreen() {
             icon="flag-outline"
             label="Savings goal"
             value={savingsGoal !== null ? formatPeso(savingsGoal) : 'Not set'}
-            onPress={() => router.replace({ pathname: '/home', params: { section: 'savings-goal' } })}
-            accessibilityHint="Goes directly to the savings goal section on Home"
+            onPress={() => router.replace('/home')}
+            accessibilityHint="Opens the home screen where you can change it"
             last
           />
         </Group>
@@ -231,7 +213,10 @@ export default function SettingsScreen() {
             label="Replay tutorial"
             accessibilityHint="Shows Kuwi's tour of the app again"
             last
-            onPress={restartTour}
+            onPress={() => {
+              restartTour();
+              router.replace('/home');
+            }}
           />
         </Group>
 

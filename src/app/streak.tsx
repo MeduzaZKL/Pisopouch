@@ -1,9 +1,8 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { MonthCalendar } from '@/components/streak/MonthCalendar';
-import { NeuButton } from '@/components/neu';
 import { Milestones } from '@/components/streak/Milestones';
 import { ReminderCard } from '@/components/streak/ReminderCard';
 import { TourTarget } from '@/components/tour/TourTarget';
@@ -31,14 +30,8 @@ const NOTES: Partial<Record<ReminderResult, string>> = {
 export default function StreakScreen() {
   useTheme();
   const today = useToday();
-  const expensesReady = useExpensesHydrated();
-  const remindersReady = useReminderHydrated();
-  const hydrated = expensesReady && remindersReady;
+  const hydrated = useExpensesHydrated() && useReminderHydrated();
   const expenses = useExpenseStore((s) => s.expenses);
-  const zeroSpendDays = useExpenseStore((s) => s.zeroSpendDays);
-  const toggleZeroSpend = useExpenseStore((s) => s.toggleZeroSpend);
-  const checkIns = useMemo(() => [...expenses, ...zeroSpendDays.map((dateKey) => ({ dateKey }))], [expenses, zeroSpendDays]);
-  const reminderRequest = useRef(0);
   const schoolDays = useSettingsStore((s) => s.settings?.schoolDays) ?? [];
   const reminder = useReminderStore();
   const setReminder = useReminderStore((s) => s.set);
@@ -47,8 +40,8 @@ export default function StreakScreen() {
   const { year: ty, month: tm } = parseDateKey(today);
   const [shown, setShown] = useState<{ year: number; month: number }>({ year: ty, month: tm });
 
-  const summary = useMemo(() => computeStreaks(checkIns, today, schoolDays), [checkIns, today, schoolDays]);
-  const week = useMemo(() => weekDays(today, checkIns, schoolDays), [today, checkIns, schoolDays]);
+  const summary = useMemo(() => computeStreaks(expenses, today, schoolDays), [expenses, today, schoolDays]);
+  const week = useMemo(() => weekDays(today, expenses, schoolDays), [today, expenses, schoolDays]);
 
   if (!hydrated) return null;
 
@@ -65,10 +58,7 @@ export default function StreakScreen() {
       next.days = schoolDays;
       setReminder({ days: schoolDays });
     }
-    const request = ++reminderRequest.current;
-    void applyReminders(next).then((result) => {
-      if (request === reminderRequest.current) setNote(result);
-    });
+    void applyReminders(next).then(setNote);
   };
 
   return (
@@ -87,13 +77,6 @@ export default function StreakScreen() {
             <StreakHero summary={summary} week={week} />
           </EnterView>
         </TourTarget>
-        {!expenses.some((e) => e.dateKey === today) && (
-          <NeuButton
-            variant="secondary"
-            label={zeroSpendDays.includes(today) ? 'Undo no-spending check-in' : 'No spending today — check in'}
-            onPress={() => toggleZeroSpend(today)}
-          />
-        )}
 
         <View style={{ flexDirection: 'row', gap: 10 }}>
           <Stat label="Best streak" value={summary.best} unit={summary.best === 1 ? 'day' : 'days'} />
@@ -108,7 +91,7 @@ export default function StreakScreen() {
             year={shown.year}
             month={shown.month}
             today={today}
-            expenses={checkIns}
+            expenses={expenses}
             schoolDays={schoolDays}
             canGoBack={canGoBack}
             canGoForward={canGoForward}

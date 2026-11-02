@@ -12,7 +12,7 @@ interface Props {
   year: number;
   month: number;
   today: string;
-  expenses: Pick<Expense, 'dateKey'>[];
+  expenses: Expense[];
   schoolDays: Weekday[];
   canGoBack: boolean;
   canGoForward: boolean;

@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef } from 'react';
 import { Animated, Easing, useWindowDimensions, View } from 'react-native';
 
 import { useNative } from '@/utils/anim';
-import { scatter } from '@/utils/scatter';
 
 const COLORS = ['#0E78B8', '#E9B44C', '#1E6F5C', '#7A5BC7', '#E4574B', '#F2BE45'];
 const COUNT = 48;
@@ -18,13 +17,15 @@ export function Confetti({ burstKey }: Props) {
   const t = useRef(new Animated.Value(0)).current;
 
   const pieces = useMemo(() => {
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     return Array.from({ length: COUNT }, (_, i) => ({
-      x: scatter(i * 6) * width,
-      drift: (scatter(i * 6 + 1) - 0.5) * 120,
-      delay: scatter(i * 6 + 2) * 0.25,
-      size: 7 + scatter(i * 6 + 3) * 7,
+      x: rnd() * width,
+      drift: (rnd() - 0.5) * 120,
+      delay: rnd() * 0.25,
+      size: 7 + rnd() * 7,
       round: i % 3 === 0,
-      spin: (scatter(i * 6 + 4) > 0.5 ? 1 : -1) * (360 + scatter(i * 6 + 5) * 540),
+      spin: (rnd() > 0.5 ? 1 : -1) * (360 + rnd() * 540),
       color: COLORS[i % COLORS.length],
     }));
     // eslint-disable-next-line react-hooks/exhaustive-deps

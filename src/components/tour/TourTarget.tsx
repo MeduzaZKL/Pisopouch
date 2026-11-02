@@ -11,10 +11,9 @@ export const getTourTarget = (id: string): TourNode | undefined => targets.get(i
 export function TourTarget({ id, children, style }: { id: string; children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const ref = useRef<TourNode>(null);
   useEffect(() => {
-    const node = ref.current;
-    if (node) targets.set(id, node);
+    if (ref.current) targets.set(id, ref.current);
     return () => {
-      if (targets.get(id) === node) targets.delete(id);
+      if (targets.get(id) === ref.current) targets.delete(id);
     };
   }, [id]);
   return (

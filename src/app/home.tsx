@@ -1,5 +1,5 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { Redirect, router } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -34,8 +34,7 @@ import { getDashboardBudget, getHeroModel, moodForTone } from '@/features/expens
 import { resolvePresets, type Preset } from '@/features/expenses/presets';
 import { useExpenseStore, useExpensesHydrated } from '@/store/expenseStore';
 import { usePresetStore, usePresetsHydrated } from '@/store/presetStore';
-import { useSettingsHydrated, useSettingsStore } from '@/store/settingsStore';
-import { useWalletHydrated, useWalletStore } from '@/store/walletStore';
+import { useSettingsStore } from '@/store/settingsStore';
 import { extrudedShadow, layout, palette } from '@/theme';
 import { parseDateKey } from '@/utils/dates';
 import { useTheme } from '@/store/themeStore';
@@ -43,30 +42,8 @@ import { useToday } from '@/utils/useToday';
 
 export default function HomeScreen() {
   useTheme();
-  const { section } = useLocalSearchParams<{ section?: string }>();
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [savingsY, setSavingsY] = useState<number | null>(null);
-  const [contentHeight, setContentHeight] = useState(0);
-
-  // Wait for the actual layout, so the shortcut works with any number of expenses
-  // and on smaller screens without relying on a fixed scroll distance or delay.
-  useEffect(() => {
-    if (section !== 'savings-goal' || savingsY === null || contentHeight <= savingsY) return;
-    const frame = requestAnimationFrame(() => {
-      if (!scrollRef.current) return;
-      scrollRef.current.scrollTo({ y: Math.max(0, savingsY - 16), animated: false });
-      router.setParams({ section: undefined });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [section, savingsY, contentHeight]);
-
   const settings = useSettingsStore((s) => s.settings);
-  const settingsReady = useSettingsHydrated();
-  const walletReady = useWalletHydrated();
-  const entries = useWalletStore((s) => s.entries);
   const expenses = useExpenseStore((s) => s.expenses);
-  const zeroSpendDays = useExpenseStore((s) => s.zeroSpendDays);
-  const checkIns = useMemo(() => [...expenses, ...zeroSpendDays.map((dateKey) => ({ dateKey }))], [expenses, zeroSpendDays]);
   const profileName = useProfileStore((s) => s.name);
   const addExpense = useExpenseStore((s) => s.addExpense);
   const removeExpense = useExpenseStore((s) => s.removeExpense);
@@ -92,8 +69,8 @@ export default function HomeScreen() {
 
   const todaysExpenses = useMemo(() => expenses.filter((e) => e.dateKey === today), [expenses, today]);
   const hero = useMemo(
-    () => (settings ? getHeroModel(getDashboardBudget(settings, expenses, today, entries)) : null),
-    [settings, expenses, today, entries],
+    () => (settings ? getHeroModel(getDashboardBudget(settings, expenses, today)) : null),
+    [settings, expenses, today],
   );
 
   // Kuwi's reactions: a mood and a short line that fade away on their own.
@@ -126,7 +103,6 @@ export default function HomeScreen() {
     return () => clearTimeout(t);
   }, [tutorialReady, settings, tourDone, tourStep, startTour]);
 
-  if (!settingsReady || !walletReady) return null;
   if (!settings) return <Redirect href="/frequency" />;
   if (!hydrated || !hero) return null;
 
@@ -147,12 +123,12 @@ export default function HomeScreen() {
     setToast({ id: expense.id, label, amount });
 
     const days = settings.schoolDays;
-    const before = computeStreaks(checkIns, today, days).current;
-    const after = computeStreaks([...checkIns, expense], today, days).current;
+    const before = computeStreaks(expenses, today, days).current;
+    const after = computeStreaks([...expenses, expense], today, days).current;
     if (after > before && MILESTONES.some((m) => m.days === after)) {
       say({ kind: 'milestone', days: after });
     } else {
-      const tone = getHeroModel(getDashboardBudget(settings, [...expenses, expense], today, entries)).tone;
+      const tone = getHeroModel(getDashboardBudget(settings, [...expenses, expense], today)).tone;
       say({ kind: 'logged', tone, firstToday: todaysExpenses.length === 0 });
     }
   };
@@ -172,8 +148,6 @@ export default function HomeScreen() {
     <TabTransition route="/home">
     <SafeAreaView style={{ flex: 1, backgroundColor: 'transparent' }} edges={['top', 'bottom']}>
       <ScrollView
-        ref={scrollRef}
-        onContentSizeChange={(_, height) => setContentHeight(height)}
         decelerationRate={0.98}
         contentContainerStyle={{
           paddingHorizontal: layout.screenPadding,
@@ -211,7 +185,7 @@ export default function HomeScreen() {
               size={64}
               hopKey={todaysExpenses.length}
               onPress={() =>
-                say({ kind: 'tap', tone: hero.tone, streak: computeStreaks(checkIns, today, settings.schoolDays).current, loggedToday: todaysExpenses.length > 0 || zeroSpendDays.includes(today) })
+                say({ kind: 'tap', tone: hero.tone, streak: computeStreaks(expenses, today, settings.schoolDays).current, loggedToday: todaysExpenses.length > 0 })
               }
             />
             {reaction && (
@@ -275,9 +249,6 @@ export default function HomeScreen() {
               Today
             </AppText>
             <View style={{ flex: 1, height: 1.5, borderRadius: 1, backgroundColor: palette.track }} />
-            <Pressable onPress={() => router.push('/history')} accessibilityRole="button" accessibilityLabel="View all expenses" style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 8 }}>
-              <AppText variant="label" tone="accent">View all</AppText>
-            </Pressable>
             {todaysExpenses.length > 0 && (
               <AppText variant="caption" tone="muted">
                 Swipe left to delete
@@ -289,9 +260,7 @@ export default function HomeScreen() {
 
         <WeekStrip week={currentWeek(expenses, today)} limit={hero.limit ?? 0} />
 
-        <View onLayout={(event) => setSavingsY(event.nativeEvent.layout.y)}>
-          <SavingsGoalCard />
-        </View>
+        <SavingsGoalCard />
 
         <View style={{ gap: 14 }}>
           <AppText variant="heading" accessibilityRole="header">
