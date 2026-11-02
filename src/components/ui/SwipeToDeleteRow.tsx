@@ -119,8 +119,8 @@ export function SwipeToDeleteRow({ children, onDelete, radius = 18, accessibilit
       style={frame}
       onLayout={(e) => {
         if (!closing.value) {
-          width.value = e.nativeEvent.layout.width;
-          height.value = e.nativeEvent.layout.height;
+          width.set(e.nativeEvent.layout.width);
+          height.set(e.nativeEvent.layout.height);
         }
       }}
     >

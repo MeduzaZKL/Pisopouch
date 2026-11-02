@@ -1,5 +1,5 @@
-jest.mock('@react-native-async-storage/async-storage', () => require('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 import { useExpenseStore } from '@/store/expenseStore';
+jest.mock('@react-native-async-storage/async-storage', () => jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'));
 beforeEach(() => useExpenseStore.getState().clearExpenses());
 it('editing preserves identity and updates the date, amount, and category', () => {
  const store = useExpenseStore.getState();

@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native';
 import { NeuButton, NeuSurface } from '@/components/neu';
 import { AppText } from '@/components/ui/AppText';
 import type { HeroModel, HeroTone } from '@/features/expenses/dashboard';
-import { extrudedShadow, gradient, palette } from '@/theme';
+import { palette } from '@/theme';
 import { useCountTo } from '@/utils/anim';
 import { formatPeso } from '@/utils/currency';
 
@@ -22,7 +22,6 @@ const fills = (): Record<HeroTone, string> => ({
   inactive: palette.inkSoft,
 });
 
-const POUCH_STITCH = 'rgba(255,255,255,0.28)';
 
 /**
  * The number the whole app is built around: what is safe to spend today.

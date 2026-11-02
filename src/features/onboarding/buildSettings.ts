@@ -30,6 +30,7 @@ export function buildSettings(draft: OnboardingDraft, today: DateKey): Allowance
         ...base,
         receivedOn: draft.originalFrequency === 'irregular' && draft.receivedOn ? draft.receivedOn : today,
         coverDays: draft.coverDays,
+        ...(draft.originalFrequency === 'irregular' ? { absorbedIncomeIds: draft.absorbedIncomeIds, preTopUpExpenseIds: draft.preTopUpExpenseIds } : {}),
       };
   }
 }

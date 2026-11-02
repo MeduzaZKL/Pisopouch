@@ -10,7 +10,7 @@ import {
   type InsetTone,
   type NeuSize,
 } from '@/theme';
-import { easeIn, easeOut, MOTION, useNative } from '@/utils/anim';
+import { easeOut, MOTION, useNative } from '@/utils/anim';
 import { tapHaptic } from '@/utils/haptics';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);

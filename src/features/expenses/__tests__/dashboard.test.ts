@@ -1,6 +1,8 @@
 import type { AllowanceSettings, Expense } from '@/types';
-
 import { getDashboardBudget, getHeroModel } from '../dashboard';
+import { DEFAULT_PRESETS, resolvePresets } from '../presets';
+import { buildTopUp, effectiveStartingSpent, estimateTypicalDailyLimit } from '@/features/budget';
+
 
 const WEEKDAYS: AllowanceSettings['schoolDays'] = [1, 2, 3, 4, 5];
 
@@ -86,7 +88,6 @@ describe('getHeroModel', () => {
   });
 });
 
-import { DEFAULT_PRESETS, resolvePresets } from '../presets';
 
 describe('resolvePresets', () => {
   it('returns the defaults when nothing was changed', () => {
@@ -106,7 +107,6 @@ describe('resolvePresets', () => {
   });
 });
 
-import { buildTopUp, effectiveStartingSpent, estimateTypicalDailyLimit } from '@/features/budget';
 
 describe('setup in the middle of a period', () => {
   // Week runs Mon 2026-10-26 to Sun 11-01. Setup on Thursday 10-29 after spending 300 of 1000.

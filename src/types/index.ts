@@ -33,6 +33,8 @@ export interface AllowanceSettings {
   startingSpent?: number;
   /** The day setup was finished. Pairs with `startingSpent`. */
   startedOn?: DateKey;
+  absorbedIncomeIds?: string[];
+  preTopUpExpenseIds?: string[];
 }
 
 /** One logged expense. Fixed costs set aside during onboarding are never logged as expenses. */
@@ -55,6 +57,8 @@ export type ExpenseCategory = 'food' | 'transport' | 'load' | 'school' | 'other'
 
 /** Money actually received (allowance, a top-up, a gift). Recorded by the person in the Wallet tab, never inferred. */
 export interface AllowanceEntry {
+  /** Older receipts are already included in the configured allowance. */
+  budgetEffect?: 'included' | 'extra';
   id: string;
   amount: number;
   note: string;

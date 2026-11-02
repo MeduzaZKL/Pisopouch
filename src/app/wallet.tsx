@@ -19,8 +19,8 @@ import { effectiveStartingSpent } from '@/features/budget';
 import { PERIOD_LABEL } from '@/features/onboarding/copy';
 import { sumReceived } from '@/features/stats/aggregate';
 import { getWalletSummary } from '@/features/wallet/summary';
-import { useExpenseStore } from '@/store/expenseStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useExpenseStore, useExpensesHydrated } from '@/store/expenseStore';
+import { useSettingsHydrated, useSettingsStore } from '@/store/settingsStore';
 import type { AllowanceEntry } from '@/types';
 import { useWalletHydrated, useWalletStore } from '@/store/walletStore';
 import { extrudedShadow, layout, palette, cardFill } from '@/theme';
@@ -49,6 +49,8 @@ export default function WalletScreen() {
   useTheme();
   const today = useToday();
   const hydrated = useWalletHydrated();
+  const expensesReady = useExpensesHydrated();
+  const settingsReady = useSettingsHydrated();
   const entries = useWalletStore((s) => s.entries);
   const addEntry = useWalletStore((s) => s.addEntry);
   const updateEntry = useWalletStore((s) => s.updateEntry);
@@ -61,7 +63,7 @@ export default function WalletScreen() {
   const [adjust, setAdjust] = useState<'fixed' | 'spent' | null>(null);
   const saveSettings = useSettingsStore((s) => s.saveSettings);
 
-  const summary = useMemo(() => getWalletSummary(settings, expenses, today), [settings, expenses, today]);
+  const summary = useMemo(() => getWalletSummary(settings, expenses, today, entries), [settings, expenses, today, entries]);
 
   const { thisMonth, last30 } = useMemo(() => {
     const { year, month } = parseDateKey(today);
@@ -71,7 +73,7 @@ export default function WalletScreen() {
     };
   }, [entries, today]);
 
-  if (!hydrated) return null;
+  if (!hydrated || !expensesReady || !settingsReady) return null;
 
   const fixedProblem = (amount: number): string | null =>
     settings && amount >= settings.amount ? 'That is your whole allowance. Lower it so some money is left to spend.' : null;

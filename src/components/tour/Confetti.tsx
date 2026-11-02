@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, useWindowDimensions, View } from 'react-native';
 
 import { useNative } from '@/utils/anim';
+import { scatter } from '@/utils/scatter';
 
 const COLORS = ['#0E78B8', '#1E6F5C', '#E9B44C', '#7A5BC7', '#E4574B', '#9BDDAA', '#F4C62E'];
 
@@ -28,13 +29,13 @@ export function Confetti({ count = 70 }: { count?: number }) {
       Array.from({ length: count }, (_, i) => {
         const bill = i % 9 === 0;
         return {
-          x: Math.random() * width,
-          delay: Math.random() * 700,
-          duration: 2400 + Math.random() * 1600,
-          sway: (Math.random() - 0.5) * 120,
-          spin: 360 + Math.random() * 720,
-          w: bill ? 18 : 8 + Math.random() * 4,
-          h: bill ? 10 : 12 + Math.random() * 6,
+          x: scatter(i * 7 + 0) * width,
+          delay: scatter(i * 7 + 1) * 700,
+          duration: 2400 + scatter(i * 7 + 2) * 1600,
+          sway: (scatter(i * 7 + 3) - 0.5) * 120,
+          spin: 360 + scatter(i * 7 + 4) * 720,
+          w: bill ? 18 : 8 + scatter(i * 7 + 5) * 4,
+          h: bill ? 10 : 12 + scatter(i * 7 + 6) * 6,
           color: bill ? '#2E8B57' : COLORS[i % COLORS.length],
           bill,
           fall: new Animated.Value(0),

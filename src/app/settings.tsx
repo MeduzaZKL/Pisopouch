@@ -35,6 +35,7 @@ export default function SettingsScreen() {
   useTheme();
   const today = useToday();
   const expenses = useExpenseStore((s) => s.expenses);
+  const zeroSpendDays = useExpenseStore((s) => s.zeroSpendDays);
   const clearExpenses = useExpenseStore((s) => s.clearExpenses);
   const expensesHydrated = useExpensesHydrated();
   const profileHydrated = useProfileHydrated();
@@ -62,7 +63,7 @@ export default function SettingsScreen() {
   const [topUpOpen, setTopUpOpen] = useState(false);
   const loadAllowance = useOnboardingStore((s) => s.loadFrom);
 
-  const stats = useMemo(() => computeStats(expenses, today, settings?.schoolDays), [expenses, today, settings]);
+  const stats = useMemo(() => computeStats(expenses, today, settings?.schoolDays, zeroSpendDays), [expenses, today, settings, zeroSpendDays]);
   const streak = Math.round(useCountTo(stats.streak));
   const totalDays = Math.round(useCountTo(stats.totalDays));
   const transactions = Math.round(useCountTo(stats.transactions));
@@ -160,8 +161,8 @@ export default function SettingsScreen() {
             icon="flag-outline"
             label="Savings goal"
             value={savingsGoal !== null ? formatPeso(savingsGoal) : 'Not set'}
-            onPress={() => router.replace('/home')}
-            accessibilityHint="Opens the home screen where you can change it"
+            onPress={() => router.replace({ pathname: '/home', params: { section: 'savings-goal' } })}
+            accessibilityHint="Goes directly to the savings goal section on Home"
             last
           />
         </Group>
@@ -213,10 +214,7 @@ export default function SettingsScreen() {
             label="Replay tutorial"
             accessibilityHint="Shows Kuwi's tour of the app again"
             last
-            onPress={() => {
-              restartTour();
-              router.replace('/home');
-            }}
+            onPress={restartTour}
           />
         </Group>
 
