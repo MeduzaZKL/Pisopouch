@@ -10,6 +10,7 @@ import { TourOverlay } from '@/components/tour/TourOverlay';
 import { useTheme, useThemeHydrated, useThemeStore } from '@/store/themeStore';
 import { palette } from '@/theme';
 import { FONT_FILES } from '@/theme/typography';
+import { VideoDemo } from '@/features/video/useVideoDemo';
 
 export default function RootLayout() {
   // If the font fails to load, the app still opens with the system font instead of hanging.
@@ -32,7 +33,7 @@ export default function RootLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          animation: 'fade',
+          animation: process.env.EXPO_PUBLIC_VIDEO_DEMO === '1' ? 'none' : 'fade',
           contentStyle: { backgroundColor: palette.base },
         }}
       >
@@ -41,6 +42,7 @@ export default function RootLayout() {
           <Stack.Screen key={name} name={name} options={{ animation: 'none' }} />
         ))}
       </Stack>
+      {process.env.EXPO_PUBLIC_VIDEO_DEMO === '1' ? <VideoDemo /> : null}
       <MainTabBar />
       <TourOverlay />
     </GestureHandlerRootView>

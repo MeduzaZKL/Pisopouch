@@ -15,6 +15,7 @@
       "node"
     ]
   },
+  "exclude": ["pisopouch-video"],
   "include": [
     "**/*.ts",
     "**/*.tsx",

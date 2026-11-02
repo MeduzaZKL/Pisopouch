@@ -57,8 +57,8 @@ export function TabTransition({ route, children }: { route: (typeof TAB_ORDER)[n
         flex: 1,
         ...pageFill(),
         touchAction: 'pan-y',
-        opacity: p,
-        transform: shift === 0 ? undefined : [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [shift, 0] }) }],
+        opacity: process.env.EXPO_PUBLIC_VIDEO_DEMO === '1' ? 1 : p,
+        transform: process.env.EXPO_PUBLIC_VIDEO_DEMO === '1' || shift === 0 ? undefined : [{ translateX: p.interpolate({ inputRange: [0, 1], outputRange: [shift, 0] }) }],
       }}
     >
       {children}

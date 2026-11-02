@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { Animated, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { easeOut, MOTION, useNative, useReducedMotion } from '@/utils/anim';
 
@@ -26,6 +26,8 @@ export function EnterView({ children, delay = 0, style }: Props) {
     anim.start();
     return () => anim.stop();
   }, [p, delay, reduced]);
+
+  if (process.env.EXPO_PUBLIC_VIDEO_DEMO === '1') return <View style={style}>{children}</View>;
 
   return (
     <Animated.View

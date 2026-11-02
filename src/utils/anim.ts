@@ -58,5 +58,5 @@ export function useCountTo(target: number, ms: number = MOTION.slow, from = 0): 
     return () => cancelAnimationFrame(raf);
   }, [target, ms, reduced]);
 
-  return value;
+  return process.env.EXPO_PUBLIC_VIDEO_DEMO === '1' ? target : value;
 }

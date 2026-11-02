@@ -16,6 +16,23 @@ Press `w` for the browser, `i` (iOS simulator), `a` (Android emulator), or scan 
 phone (same Wi-Fi). If the network blocks it, use `npx expo start --tunnel`.
 `npm test` runs the unit tests and `npm run typecheck` runs TypeScript.
 
+## Promo video
+
+The [`pisopouch-video`](pisopouch-video) workspace contains a 30-second, 1080x1920 Remotion promo that embeds the
+actual Expo web application. Its generated app bundle is ignored and should be rebuilt whenever app code changes.
+
+```bash
+cd pisopouch-video
+npm install
+npm run build:app
+npm run build:audio
+npm run dev -- --no-open
+```
+
+Open **PisoPouch** in Remotion Studio for the video or **TryTheApp** for the interactive app preview. Run
+`npm run lint` in the video workspace to check its TypeScript and ESLint rules. See
+[`pisopouch-video/SCENES.md`](pisopouch-video/SCENES.md) for the timeline and export command.
+
 ## What is in this build
 
 **Onboarding (6 screens, 4 for a daily allowance)**: frequency, amount, payday / how many days it lasts, school
@@ -47,6 +64,7 @@ allowances become one number for today. Amounts round down to whole pesos.
 ## Folder map
 
 ```
+pisopouch-video/                  # Remotion promo-video workspace
 src/
 ├── app/                      # Expo Router screens
 │   ├── _layout.tsx
