@@ -36,6 +36,12 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 
+# Local app build artifacts
+*.apk
+*.aab
+*.apks
+*.ipa
+
 example
 
 # generated native folders
