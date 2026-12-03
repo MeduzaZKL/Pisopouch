@@ -17,13 +17,11 @@ records unavailable. Keep the original device and its app data if those records 
 
 ## Android download
 
-Download the latest Android APK from the [PisoPouch GitHub Release](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/Pisopouch-1.0.0.apk).
-You need access to this private repository to download it.
+Download the latest Android APK with encrypted local data from the [PisoPouch GitHub Release](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/Pisopouch-1.0.0-encrypted.apk).
 
 ## Clone and run locally
 
-You need Git and Node.js with npm installed. This repository is currently private, so your GitHub account must have
-access before you can clone it.
+You need Git and Node.js with npm installed. This repository is public, so anyone can clone and run the app.
 
 1. Clone the repository and enter its folder:
 
