@@ -73,7 +73,9 @@ You need Git and Node.js with npm installed. This repository is public, so anyon
 
 ## Promo video
 
-![PisoPouch promo video (animated GIF)](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/pisopouch-promo.gif)
+<p align="center">
+  <img src="https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/pisopouch-promo.gif" alt="PisoPouch promo video (animated GIF)" width="270">
+</p>
 
 The [`pisopouch-video`](pisopouch-video) workspace contains a 30-second, 1080x1920 Remotion promo that embeds the
 actual Expo web application. Its generated app bundle is ignored and should be rebuilt whenever app code changes.
