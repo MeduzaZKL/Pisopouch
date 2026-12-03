@@ -5,6 +5,12 @@
 A budgeting app for Filipino students living on a small daily allowance. This build has the onboarding flow,
 the home dashboard with one-tap expense logging, the design system, and the budget math.
 
+[![App version](https://img.shields.io/github/package-json/v/MeduzaZKL/Pisopouch?filename=package.json&label=app%20version)](https://github.com/MeduzaZKL/Pisopouch/releases)
+[![Encrypted APK downloads](https://img.shields.io/github/downloads/MeduzaZKL/Pisopouch/Pisopouch/Pisopouch-1.0.0-encrypted.apk?label=APK%20downloads)](https://github.com/MeduzaZKL/Pisopouch/releases/tag/Pisopouch)
+[![Platform: Android](https://img.shields.io/badge/platform-Android-3DDC84?logo=android&logoColor=white)](https://github.com/MeduzaZKL/Pisopouch/releases)
+[![iOS: not available](https://img.shields.io/badge/iOS-not%20available-lightgrey)](https://github.com/MeduzaZKL/Pisopouch#android-download)
+[![License: MIT](https://img.shields.io/github/license/MeduzaZKL/Pisopouch)](LICENSE)
+
 Created and vibe-coded by [MeduzaZKL](https://github.com/MeduzaZKL), with AI assistance.
 
 Have a suggestion to improve PisoPouch, or want to talk about supporting the project? Please open a [public issue](https://github.com/MeduzaZKL/Pisopouch/issues/new). Issues are public, so don’t include personal or payment information.
