@@ -19,11 +19,20 @@ Here’s a look at the app’s home dashboard, spending streak, and settings scr
   <img src="assets/screenshots/settings.png" alt="PisoPouch profile and settings screen" width="220" height="471">
 </p>
 
+## How to use the app
+
+1. **Set up your allowance.** On first launch, follow the setup screens to choose how often you receive money, enter the amount and timing, select your school days, add fixed costs, and record any money already spent this period. Review the daily budget summary to finish setup.
+2. **Check Home before spending.** The dashboard shows what is left to spend today, how much you have spent, and your daily limit.
+3. **Log expenses.** Tap a quick-log tile such as Jeepney, Meal, or Drink to record its displayed price. Tap **Other** to enter a custom amount. Use **Edit prices** to change the quick-log amounts.
+4. **Correct a log.** Tap **Undo** in the confirmation message shortly after logging. Later, swipe an expense row left in the feed to delete it.
+5. **Track your streak.** Open **Streak** to see checked-in days and your activity calendar. Log an expense to count the day, or use the no-spending check-in on a day you spent nothing.
+6. **Explore the other tabs.** **Wallet** shows allowance remaining and lets you add a top-up. **Stats** summarizes your spending. **Settings** lets you edit your profile, allowance, savings goal, and preferences.
+
 ## Privacy and saved data
 
 PisoPouch stores your records on your device and does not sync them to a cloud service.
 
-### Encrypted data on Android and iOS
+### Encrypted data on Android
 
 Allowance settings, expenses, wallet entries, and profile data are encrypted with AES-GCM before they are saved.
 The encryption key is kept in the phone's secure storage, and the app decrypts records on the device when it
