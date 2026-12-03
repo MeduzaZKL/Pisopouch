@@ -12,9 +12,9 @@ Created and vibe-coded by [MeduzaZKL](https://github.com/MeduzaZKL), with AI ass
 Here’s a look at the app’s home dashboard, spending streak, and settings screens:
 
 <p align="center">
-  <img src="assets/screenshots/home-dashboard.png" alt="PisoPouch home dashboard showing today's budget and quick expense logging" width="220">
-  <img src="assets/screenshots/streak.png" alt="PisoPouch spending streak and activity calendar" width="220">
-  <img src="assets/screenshots/settings.png" alt="PisoPouch profile and settings screen" width="220">
+  <img src="assets/screenshots/home-dashboard.png" alt="PisoPouch home dashboard showing today's budget and quick expense logging" width="220" height="471">
+  <img src="assets/screenshots/streak.png" alt="PisoPouch spending streak and activity calendar" width="220" height="471">
+  <img src="assets/screenshots/settings.png" alt="PisoPouch profile and settings screen" width="220" height="471">
 </p>
 
 ## Privacy and saved data
