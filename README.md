@@ -19,6 +19,10 @@ Here’s a look at the app’s home dashboard, spending streak, and settings scr
   <img src="assets/screenshots/settings.png" alt="PisoPouch profile and settings screen" width="220" height="471">
 </p>
 
+## Promotion website
+
+A responsive landing page is in [docs/](docs/). To preview it from the repository root, run `python -m http.server 8000` and open <http://localhost:8000/docs/>. See [docs/README.md](docs/README.md) for GitHub Pages publishing steps.
+
 ## How to use the app
 
 1. **Set up your allowance.** On first launch, follow the setup screens to choose how often you receive money, enter the amount and timing, select your school days, add fixed costs, and record any money already spent this period. Review the daily budget summary to finish setup.
