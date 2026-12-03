@@ -37,6 +37,7 @@ Encryption protects saved data while it is stored on a supported phone. It does 
 open or protect a device that has already been compromised. There is no cloud backup or recovery for encrypted
 records; if the device's encryption key is lost, those records cannot be decrypted. Keep the original device
 and its app data if you need them.
+
 ## Android download
 
 Download the latest Android APK with encrypted local data from the [PisoPouch GitHub Release](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/Pisopouch-1.0.0-encrypted.apk).
