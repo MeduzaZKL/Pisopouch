@@ -74,7 +74,7 @@ You need Git and Node.js with npm installed. This repository is public, so anyon
 ## Promo video
 
 <p align="center">
-  <img src="https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/pisopouch-promo.gif" alt="PisoPouch promo video (animated GIF)" width="270">
+  <img src="https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/pisopouch-promo.gif" alt="PisoPouch promo video (animated GIF)" width="220">
 </p>
 
 The [`pisopouch-video`](pisopouch-video) workspace contains a 30-second, 1080x1920 Remotion promo that embeds the
