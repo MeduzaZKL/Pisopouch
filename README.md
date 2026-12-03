@@ -5,15 +5,41 @@
 A budgeting app for Filipino students living on a small daily allowance. This build has the onboarding flow,
 the home dashboard with one-tap expense logging, the design system, and the budget math.
 
-## Run it
+Created by [MeduzaZKL](https://github.com/MeduzaZKL).
 
-```bash
-npm install
-npx expo start
-```
+## Android download
 
-Press `w` for the browser, `i` (iOS simulator), `a` (Android emulator), or scan the QR code with Expo Go on your
-phone (same Wi-Fi). If the network blocks it, use `npx expo start --tunnel`.
+Download the latest Android APK from the [PisoPouch GitHub Release](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/Pisopouch-1.0.0.apk).
+You need access to this private repository to download it.
+
+## Clone and run locally
+
+You need Git and Node.js with npm installed. This repository is currently private, so your GitHub account must have
+access before you can clone it.
+
+1. Clone the repository and enter its folder:
+
+   ```bash
+   git clone https://github.com/MeduzaZKL/Pisopouch.git
+   cd Pisopouch
+   ```
+
+2. Install the project dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+3. Start Expo:
+
+   ```bash
+   npx expo start
+   ```
+
+4. Choose how to open the app: press `w` for the browser, `i` for the iOS simulator, or `a` for the Android
+   emulator. You can also scan the QR code with Expo Go on your phone while both devices are on the same Wi-Fi.
+   If the network blocks the connection, run `npx expo start --tunnel`.
+
 `npm test` runs the unit tests and `npm run typecheck` runs TypeScript.
 
 ## Promo video

@@ -224,6 +224,7 @@ export default function SettingsScreen() {
 
         <AppText variant="caption" tone="muted" style={{ textAlign: 'center' }}>
           PisoPouch · Every Piso Has a Purpose.
+          {'\n'}Created by MeduzaZKL
         </AppText>
       </ScrollView>
 
