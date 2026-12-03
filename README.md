@@ -5,7 +5,7 @@
 A budgeting app for Filipino students living on a small daily allowance. This build has the onboarding flow,
 the home dashboard with one-tap expense logging, the design system, and the budget math.
 
-Created by [MeduzaZKL](https://github.com/MeduzaZKL).
+Created and vibe-coded by [MeduzaZKL](https://github.com/MeduzaZKL), with AI assistance.
 
 ## Screenshots
 
@@ -19,12 +19,24 @@ Here’s a look at the app’s home dashboard, spending streak, and settings scr
 
 ## Privacy and saved data
 
-On Android and iOS, allowance settings, expenses, wallet entries, and profile data are encrypted on the device
-with AES-GCM. The encryption key is kept in the phone's secure storage. Existing saved records are encrypted
-the first time you open this version. Web storage does not use this device-key encryption. There is no cloud
-backup or recovery for encrypted records; moving or restoring app data without its original key can make those
-records unavailable. Keep the original device and its app data if those records matter to you.
+PisoPouch stores your records on your device and does not sync them to a cloud service.
 
+### Encrypted data on Android and iOS
+
+Allowance settings, expenses, wallet entries, and profile data are encrypted with AES-GCM before they are saved.
+The encryption key is kept in the phone's secure storage, and the app decrypts records on the device when it
+needs to use or display them. Existing records are encrypted the first time you open this version.
+
+### Unencrypted data on web and other preferences
+
+The web version does not use this device-key encryption. Other saved preferences outside the four data groups
+listed above also use regular app storage. In regular storage, values are not transformed into ciphertext, so
+someone who can read that storage may be able to read them.
+
+Encryption protects saved data while it is stored on a supported phone. It does not hide data while the app is
+open or protect a device that has already been compromised. There is no cloud backup or recovery for encrypted
+records; if the device's encryption key is lost, those records cannot be decrypted. Keep the original device
+and its app data if you need them.
 ## Android download
 
 Download the latest Android APK with encrypted local data from the [PisoPouch GitHub Release](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/Pisopouch-1.0.0-encrypted.apk).
@@ -59,6 +71,8 @@ You need Git and Node.js with npm installed. This repository is public, so anyon
 `npm test` runs the unit tests and `npm run typecheck` runs TypeScript.
 
 ## Promo video
+
+![PisoPouch promo video (animated GIF)](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/pisopouch-promo.gif)
 
 The [`pisopouch-video`](pisopouch-video) workspace contains a 30-second, 1080x1920 Remotion promo that embeds the
 actual Expo web application. Its generated app bundle is ignored and should be rebuilt whenever app code changes.
