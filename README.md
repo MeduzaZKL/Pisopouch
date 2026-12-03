@@ -7,7 +7,7 @@ the home dashboard with one-tap expense logging, the design system, and the budg
 
 Created and vibe-coded by [MeduzaZKL](https://github.com/MeduzaZKL), with AI assistance.
 
-If you’d like to fund my work on PisoPouch, please DM me on [GitHub](https://github.com/MeduzaZKL).
+If you’d like to talk about supporting PisoPouch, open a [public issue](https://github.com/MeduzaZKL/Pisopouch/issues/new). Issues are public, so please don’t include personal or payment information.
 
 ## Screenshots
 
