@@ -7,6 +7,16 @@ the home dashboard with one-tap expense logging, the design system, and the budg
 
 Created by [MeduzaZKL](https://github.com/MeduzaZKL).
 
+## Screenshots
+
+Here’s a look at the app’s home dashboard, spending streak, and settings screens:
+
+<p align="center">
+  <img src="assets/screenshots/home-dashboard.png" alt="PisoPouch home dashboard showing today's budget and quick expense logging" width="220">
+  <img src="assets/screenshots/streak.png" alt="PisoPouch spending streak and activity calendar" width="220">
+  <img src="assets/screenshots/settings.png" alt="PisoPouch profile and settings screen" width="220">
+</p>
+
 ## Privacy and saved data
 
 On Android and iOS, allowance settings, expenses, wallet entries, and profile data are encrypted on the device
