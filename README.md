@@ -7,6 +7,14 @@ the home dashboard with one-tap expense logging, the design system, and the budg
 
 Created by [MeduzaZKL](https://github.com/MeduzaZKL).
 
+## Privacy and saved data
+
+On Android and iOS, allowance settings, expenses, wallet entries, and profile data are encrypted on the device
+with AES-GCM. The encryption key is kept in the phone's secure storage. Existing saved records are encrypted
+the first time you open this version. Web storage does not use this device-key encryption. There is no cloud
+backup or recovery for encrypted records; moving or restoring app data without its original key can make those
+records unavailable. Keep the original device and its app data if those records matter to you.
+
 ## Android download
 
 Download the latest Android APK from the [PisoPouch GitHub Release](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/Pisopouch-1.0.0.apk).

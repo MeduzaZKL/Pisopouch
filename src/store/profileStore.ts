@@ -1,8 +1,8 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { useHydrated } from './useHydrated';
+import { encryptedStorage } from './encryptedStorage';
 
 export type KuwiAvatarMood = 'happy' | 'worry' | 'sleep' | 'celebrate';
 
@@ -28,7 +28,7 @@ export const useProfileStore = create<ProfileState>()(
       setHapticsOn: (hapticsOn) => set({ hapticsOn }),
       reset: () => set({ ...INITIAL }),
     }),
-    { name: 'pisopouch-profile', version: 1, storage: createJSONStorage(() => AsyncStorage) },
+    { name: 'pisopouch-profile', version: 1, storage: createJSONStorage(() => encryptedStorage) },
   ),
 );
 

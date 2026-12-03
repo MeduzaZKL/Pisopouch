@@ -1,10 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AllowanceSettings } from '@/types';
 
 import { useHydrated } from './useHydrated';
+import { encryptedStorage } from './encryptedStorage';
 
 interface SettingsState {
   /** null until onboarding is finished. */
@@ -27,7 +27,7 @@ export const useSettingsStore = create<SettingsState>()(
     {
       name: 'pisopouch-settings',
       version: 1,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => encryptedStorage),
     },
   ),
 );

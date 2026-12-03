@@ -1,10 +1,10 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { AllowanceEntry, DateKey } from '@/types';
 
 import { useHydrated } from './useHydrated';
+import { encryptedStorage } from './encryptedStorage';
 
 interface WalletState {
   /** Money the person recorded as received, newest day first. */
@@ -38,7 +38,7 @@ export const useWalletStore = create<WalletState>()(
       removeEntry: (id) => set((s) => ({ entries: s.entries.filter((e) => e.id !== id) })),
       clearEntries: () => set({ entries: [] }),
     }),
-    { name: 'pisopouch-wallet', version: 1, storage: createJSONStorage(() => AsyncStorage) },
+    { name: 'pisopouch-wallet', version: 1, storage: createJSONStorage(() => encryptedStorage) },
   ),
 );
 

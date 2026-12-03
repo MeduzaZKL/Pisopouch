@@ -1,4 +1,3 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -6,6 +5,7 @@ import type { DateKey, Expense, ExpenseCategory } from '@/types';
 import { toDateKey } from '@/utils/dates';
 
 import { useHydrated } from './useHydrated';
+import { encryptedStorage } from './encryptedStorage';
 
 export interface NewExpense {
   label: string;
@@ -53,7 +53,7 @@ export const useExpenseStore = create<ExpenseState>()(
     {
       name: 'pisopouch-expenses',
       version: 1,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => encryptedStorage),
     },
   ),
 );
