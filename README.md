@@ -40,6 +40,8 @@ and its app data if you need them.
 
 ## Android download
 
+PisoPouch is currently not available for iOS devices; no iOS version has been released yet.
+
 Download the latest Android APK with encrypted local data from the [PisoPouch GitHub Release](https://github.com/MeduzaZKL/Pisopouch/releases/download/Pisopouch/Pisopouch-1.0.0-encrypted.apk).
 
 ## Clone and run locally
