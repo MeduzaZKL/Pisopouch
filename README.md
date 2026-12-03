@@ -7,6 +7,8 @@ the home dashboard with one-tap expense logging, the design system, and the budg
 
 Created and vibe-coded by [MeduzaZKL](https://github.com/MeduzaZKL), with AI assistance.
 
+If you’d like to fund my work on PisoPouch, please DM me on [GitHub](https://github.com/MeduzaZKL).
+
 ## Screenshots
 
 Here’s a look at the app’s home dashboard, spending streak, and settings screens:
